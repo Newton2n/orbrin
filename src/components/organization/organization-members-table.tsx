@@ -157,15 +157,15 @@ export function OrganizationMembersTable({
     nextSortOrder?: SortOrder;
   }) {
     updateQuery({
-      search: nextSearch.trim() || null,
-      role: nextRole ?? null,
-      status: nextStatus ?? null,
-      sortBy: nextSortBy === "createdAt" ? null : nextSortBy,
+      search: nextSearch.trim() || undefined,
+      role: nextRole,
+      status: nextStatus,
+      sortBy: nextSortBy === "createdAt" ? undefined : nextSortBy,
       sortOrder:
         nextSortBy === "createdAt" && nextSortOrder === "desc"
-          ? null
+          ? undefined
           : nextSortOrder,
-      page: null,
+      page: undefined,
     });
   }
 

@@ -1,47 +1,20 @@
 "use client";
 
-import {
-  AlertTriangle,
-  CalendarDays,
-  CircleDot,
-  Loader2,
-  Trash2,
-} from "lucide-react";
+import { CalendarDays, CircleDot, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import type { Task } from "@/actions/task.action";
 import { deleteTask } from "@/actions/task.action";
-
+import { PriorityBadge } from "@/components/badge-priority";
+import { StatusBadge } from "@/components/badge-status";
+import { DeleteConfirmDialog } from "@/components/delete-confirm-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 type TaskCardProps = {
   task: Task;
   canDelete?: boolean;
   onClick: () => void;
   onDeleted: (taskId: string) => void;
-};
-
-const statusLabel: Record<Task["status"], string> = {
-  TODO: "To do",
-  IN_PROGRESS: "In progress",
-  REVIEW: "Review",
-  DONE: "Done",
-};
-
-const priorityLabel: Record<Task["priority"], string> = {
-  LOW: "Low",
-  MEDIUM: "Medium",
-  HIGH: "High",
-  URGENT: "Urgent",
 };
 
 export function TaskCard({
@@ -69,7 +42,6 @@ export function TaskCard({
     setDeleting(true);
 
     try {
-     
       const result = await deleteTask(task.id);
 
       if (!result.success) {
@@ -78,12 +50,9 @@ export function TaskCard({
       }
 
       toast.success("Task deleted successfully.");
-
       setDeleteOpen(false);
-
       onDeleted(task.id);
-    } catch (error) {
-      
+    } catch {
       toast.error("Unable to delete task.");
     } finally {
       setDeleting(false);
@@ -102,21 +71,16 @@ export function TaskCard({
             handleCardClick();
           }
         }}
-        className="group w-full cursor-pointer rounded-xl border bg-card p-5 text-left transition-colors hover:bg-muted/30"
+        className="glass-surface group w-full cursor-pointer rounded-2xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-(--glass-border-strong) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
-                {statusLabel[task.status]}
-              </span>
-
-              <span className="rounded-full border px-2.5 py-1 text-xs font-medium">
-                {priorityLabel[task.priority]}
-              </span>
+              <StatusBadge value={task.status} />
+              <PriorityBadge value={task.priority} />
             </div>
 
-            <h2 className="mt-3 truncate text-base font-semibold">
+            <h2 className="mt-3 truncate font-heading text-base font-semibold text-foreground">
               {task.title}
             </h2>
 
@@ -161,8 +125,7 @@ export function TaskCard({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
-                className="size-8"
+                size="icon-sm"
                 onClick={handleDeleteClick}
                 aria-label="Delete task"
               >
@@ -173,64 +136,20 @@ export function TaskCard({
         </div>
       </div>
 
-      <Dialog
+      <DeleteConfirmDialog
+        title="Delete task?"
+        description={`Are you sure you want to delete "${task.title}"? This action cannot be undone.`}
+        confirmLabel="Delete task"
+        loading={deleting}
         open={deleteOpen}
         onOpenChange={(open) => {
           if (!deleting) {
             setDeleteOpen(open);
           }
         }}
-      >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-destructive/10">
-              <AlertTriangle className="size-5 text-destructive" />
-            </div>
-
-            <DialogTitle>Delete task?</DialogTitle>
-
-            <DialogDescription>
-              Are you sure you want to delete{" "}
-              <span className="font-medium text-foreground">
-                &quot;{task.title}&quot;
-              </span>
-              ?
-              <br />
-              This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setDeleteOpen(false)}
-              disabled={deleting}
-            >
-              Cancel
-            </Button>
-
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() => void handleConfirmDelete()}
-              disabled={deleting}
-            >
-              {deleting ? (
-                <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
-                  Deleting...
-                </>
-              ) : (
-                <>
-                  <Trash2 className="mr-2 size-4" />
-                  Delete task
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </>
   );
 }

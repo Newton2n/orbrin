@@ -5,7 +5,6 @@ import {
   CalendarDays,
   CheckCircle2,
   CircleAlert,
-  Clock3,
   FolderKanban,
   ListTodo,
   PersonStandingIcon,
@@ -17,6 +16,12 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { InviteMembersDialog } from "@/components/dashboard/invite-members-dialog";
+import {
+  DeliveryTimelineCard,
+  PriorityHighlightsCard,
+  WelcomeCommandCard,
+  WorkspaceMetricsGrid,
+} from "@/components/dashboard/minimal-bento-widgets";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,11 +61,11 @@ function DashboardLoadingState() {
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {cards.map((card) => (
-        <Card key={card} className="rounded-2xl">
-          <CardContent className="animate-pulse space-y-4 p-5">
-            <div className="h-3 w-20 rounded bg-zinc-200 dark:bg-zinc-700" />
-            <div className="h-8 w-16 rounded bg-zinc-200 dark:bg-zinc-700" />
-            <div className="h-3 w-28 rounded bg-zinc-200 dark:bg-zinc-700" />
+        <Card key={card}>
+          <CardContent className="animate-pulse space-y-4 pt-1">
+            <div className="h-3 w-20 rounded bg-muted" />
+            <div className="h-8 w-16 rounded bg-muted" />
+            <div className="h-3 w-28 rounded bg-muted" />
           </CardContent>
         </Card>
       ))}
@@ -261,13 +266,13 @@ function BreakdownCard({
 function SectionHeading({ title, action }: { title: string; action?: string }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <h2 className="font-heading text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+      <h2 className="type-card-title text-foreground">
         {title}
       </h2>
       {action && (
         <Link
           href="#"
-          className="text-xs font-medium text-zinc-600 hover:underline dark:text-zinc-400"
+          className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
         >
           {action}
           <ArrowUpRight className="ml-1 inline size-3" />
@@ -291,13 +296,13 @@ function PageIntro({
   return (
     <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+        <p className="type-eyebrow mb-2 text-primary">
           {eyebrow}
         </p>
-        <h1 className="font-heading text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
+        <h1 className="type-page text-foreground">
           {title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+        <p className="type-body mt-2 max-w-2xl text-muted-foreground">
           {description}
         </p>
       </div>
@@ -497,171 +502,162 @@ export function AdminDashboard({ user }: { user: AuthUser }) {
   }
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6 animate-orbrin-enter">
       <PageIntro
-        eyebrow="Organization overview"
+        eyebrow="Organization command"
         title={`Welcome back, ${firstName}`}
         description="Keep your organization aligned and your delivery signals in view."
         action={
-          <Button asChild>
-            <Link href="/dashboard/admin/projects">
-              <Plus data-icon="inline-start" /> New project
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <InviteMembersDialog organizationId={organizationId} />
+            <Button asChild>
+              <Link href="/dashboard/admin/projects">
+                <Plus data-icon="inline-start" /> New project
+              </Link>
+            </Button>
+          </div>
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="border-border/70 shadow-none">
-          <CardHeader>
-            <SectionHeading title="Quick actions" />
+      {/* Top 12-Column Executive Control Strip: Quick Actions (5 cols) + Report Range Toolbar (7 cols) */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <Card className="lg:col-span-5">
+          <CardHeader className="pb-3">
+            <SectionHeading title="Command shortcuts" />
           </CardHeader>
-
-          <CardContent className="grid gap-3 sm:grid-cols-2">
-            <InviteMembersDialog organizationId={organizationId} />
-
+          <CardContent className="grid gap-2.5 sm:grid-cols-2">
             <Button variant="outline" className="justify-start" asChild>
               <Link href="/dashboard/admin/members">
                 <Users data-icon="inline-start" /> Manage members
               </Link>
             </Button>
-
             <Button variant="outline" className="justify-start" asChild>
               <Link href="/dashboard/admin/teams">
                 <Target data-icon="inline-start" /> Create a team
               </Link>
             </Button>
-
             <Button variant="outline" className="justify-start" asChild>
               <Link href="/dashboard/admin/projects">
                 <FolderKanban data-icon="inline-start" /> Start a project
               </Link>
             </Button>
-
             <Button variant="outline" className="justify-start" asChild>
               <Link href="/dashboard/admin/organization">
-                <Sparkles data-icon="inline-start" /> Organization settings
+                <Sparkles data-icon="inline-start" /> Org settings
               </Link>
             </Button>
           </CardContent>
         </Card>
+
+        <Card className="lg:col-span-7">
+          <CardHeader className="pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <SectionHeading title="Reporting window" />
+              <div className="flex flex-wrap gap-1.5">
+                <Button
+                  type="button"
+                  variant={getPresetButtonVariant("7")}
+                  size="xs"
+                  onClick={() => selectPreset("7")}
+                >
+                  7d
+                </Button>
+                <Button
+                  type="button"
+                  variant={getPresetButtonVariant("30")}
+                  size="xs"
+                  onClick={() => selectPreset("30")}
+                >
+                  30d
+                </Button>
+                <Button
+                  type="button"
+                  variant={getPresetButtonVariant("month")}
+                  size="xs"
+                  onClick={() => selectPreset("month")}
+                >
+                  Month
+                </Button>
+                <Button
+                  type="button"
+                  variant={getPresetButtonVariant("all")}
+                  size="xs"
+                  onClick={() => selectPreset("all")}
+                >
+                  All
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <div className="space-y-1.5">
+                <Label htmlFor="report-start" className="text-xs">
+                  Start date
+                </Label>
+                <Input
+                  id="report-start"
+                  type="date"
+                  value={draftFrom}
+                  max={today}
+                  onChange={(event) =>
+                    handleManualDateChange("from", event.target.value)
+                  }
+                  aria-invalid={Boolean(validationErrors.from)}
+                  aria-describedby={
+                    validationErrors.from ? "report-start-error" : undefined
+                  }
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="report-end" className="text-xs">
+                  End date
+                </Label>
+                <Input
+                  id="report-end"
+                  type="date"
+                  value={draftTo}
+                  max={today}
+                  onChange={(event) =>
+                    handleManualDateChange("to", event.target.value)
+                  }
+                  aria-invalid={Boolean(validationErrors.to)}
+                  aria-describedby={
+                    validationErrors.to ? "report-end-error" : undefined
+                  }
+                />
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={clearReportFilter}
+                disabled={!draftFrom && !draftTo && !hasAppliedFilter}
+              >
+                Clear
+              </Button>
+            </div>
+
+            {(validationErrors.from ||
+              validationErrors.to ||
+              validationErrors.range) && (
+              <p className="text-xs text-destructive">
+                {validationErrors.from ||
+                  validationErrors.to ||
+                  validationErrors.range}
+              </p>
+            )}
+
+            {!hasValidationErrors && (isDraftPending || isReportLoading) && (
+              <p className="text-xs text-muted-foreground">
+                Updating report...
+              </p>
+            )}
+          </CardContent>
+        </Card>
       </div>
-
-      <Card className="border-border/70 shadow-none">
-        <CardHeader>
-          <SectionHeading title="Reports / Date range" />
-          <p className="text-sm text-muted-foreground">
-            Apply a period to view organization statistics for that date range.
-          </p>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="report-start">Start date</Label>
-
-              <Input
-                id="report-start"
-                type="date"
-                value={draftFrom}
-                max={today}
-                onChange={(event) =>
-                  handleManualDateChange("from", event.target.value)
-                }
-                aria-invalid={Boolean(validationErrors.from)}
-                aria-describedby={
-                  validationErrors.from ? "report-start-error" : undefined
-                }
-              />
-
-              {validationErrors.from && (
-                <p id="report-start-error" className="text-sm text-destructive">
-                  {validationErrors.from}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="report-end">End date</Label>
-
-              <Input
-                id="report-end"
-                type="date"
-                value={draftTo}
-                max={today}
-                onChange={(event) =>
-                  handleManualDateChange("to", event.target.value)
-                }
-                aria-invalid={Boolean(validationErrors.to)}
-                aria-describedby={
-                  validationErrors.to ? "report-end-error" : undefined
-                }
-              />
-
-              {validationErrors.to && (
-                <p id="report-end-error" className="text-sm text-destructive">
-                  {validationErrors.to}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {validationErrors.range && (
-            <p className="text-sm text-destructive">{validationErrors.range}</p>
-          )}
-
-          {!hasValidationErrors && (isDraftPending || isReportLoading) && (
-            <p className="text-sm text-muted-foreground">Updating report...</p>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant={getPresetButtonVariant("7")}
-              size="sm"
-              onClick={() => selectPreset("7")}
-            >
-              Last 7 days
-            </Button>
-
-            <Button
-              type="button"
-              variant={getPresetButtonVariant("30")}
-              size="sm"
-              onClick={() => selectPreset("30")}
-            >
-              Last 30 days
-            </Button>
-
-            <Button
-              type="button"
-              variant={getPresetButtonVariant("month")}
-              size="sm"
-              onClick={() => selectPreset("month")}
-            >
-              This month
-            </Button>
-
-            <Button
-              type="button"
-              variant={getPresetButtonVariant("all")}
-              size="sm"
-              onClick={() => selectPreset("all")}
-            >
-              All time
-            </Button>
-          </div>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={clearReportFilter}
-            disabled={!draftFrom && !draftTo && !hasAppliedFilter}
-          >
-            Clear filter
-          </Button>
-        </CardContent>
-      </Card>
 
       {hasAppliedFilter && !hasValidationErrors ? (
         <section className="flex flex-col gap-4">
@@ -675,7 +671,6 @@ export function AdminDashboard({ user }: { user: AuthUser }) {
               )}
               ).
             </p>
-
             {(draftFrom || draftTo) && (
               <p className="mt-1 text-xs text-muted-foreground">
                 Selected dates: {draftFrom || "—"} to {draftTo || "—"}
@@ -711,57 +706,132 @@ export function AdminDashboard({ user }: { user: AuthUser }) {
           onRetry={() => refetch()}
         />
       ) : data ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            label="Total teams"
-            value={formatNumber(data.teams.total)}
-            detail="Across your organization"
-            icon={Users}
+        <div className="space-y-5">
+          {/* Top Full-Width Bento Card (Reference: Planned Absences) */}
+          <DeliveryTimelineCard
+            title="Delivery & Task Pipeline"
+            viewAllHref="/dashboard/admin/tasks"
+            controls={
+              <div className="flex flex-wrap items-center gap-1.5">
+                <InviteMembersDialog organizationId={organizationId} />
+              </div>
+            }
+            rows={[
+              {
+                id: "todo",
+                label: "To Do Queue",
+                sublabel: "Ready to pick up",
+                count: data.tasks.byStatus.TODO,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Queued",
+                tone: "muted",
+              },
+              {
+                id: "in-progress",
+                label: "In Progress",
+                sublabel: "Active sprint execution",
+                count: data.tasks.byStatus.IN_PROGRESS,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Active",
+                tone: "primary",
+              },
+              {
+                id: "review",
+                label: "In Review",
+                sublabel: "Awaiting sign-off",
+                count: data.tasks.byStatus.REVIEW,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Pending",
+                tone: "warning",
+              },
+              {
+                id: "done",
+                label: "Completed",
+                sublabel: "Delivered work",
+                count: data.tasks.byStatus.DONE,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Approved",
+                tone: "success",
+              },
+            ]}
           />
-          <StatCard
-            label="Total projects"
-            value={formatNumber(data.projects.total)}
-            detail="Active and planned work"
-            icon={FolderKanban}
-          />
-          <StatCard
-            label="Total members"
-            value={formatNumber(data.members.total)}
-            detail="People contributing"
-            icon={Users}
-          />
-          <StatCard
-            label="Total tasks"
-            value={formatNumber(data.tasks.total)}
-            detail="Current workload"
-            icon={ListTodo}
-          />
-          <StatCard
-            label="Completed tasks"
-            value={formatNumber(data.tasks.completed)}
-            detail="Finished so far"
-            icon={CheckCircle2}
-            tone="success"
-          />
-          <StatCard
-            label="Active sprints"
-            value={formatNumber(data.sprints.byStatus.ACTIVE)}
-            detail="Currently in motion"
-            icon={Target}
-          />
-          <StatCard
-            label="Total comments"
-            value={formatNumber(data.comments.total)}
-            detail="Cross-team discussion"
-            icon={CalendarDays}
-          />
-          <StatCard
-            label="Completed payment amount"
-            value={`${data.billing.totalCompletedAmount.toLocaleString()} ${data.billing.currency}`}
-            detail={`${data.billing.completedPayments} completed of ${data.billing.totalPayments} payments`}
-            icon={Sparkles}
-            tone="success"
-          />
+
+          {/* Bottom 3-Column Bento Grid (Reference: Future Events | Onboarding 2x2 | Welcome Orb) */}
+          <div className="grid gap-5 lg:grid-cols-3">
+            <PriorityHighlightsCard
+              title="Priority & Billing"
+              viewAllHref="/dashboard/admin/subscription"
+              items={[
+                {
+                  id: "urgent-high",
+                  title: "High & Urgent Workload",
+                  subtitle: `${formatNumber(data.tasks.byPriority.URGENT)} urgent · ${formatNumber(data.tasks.byPriority.HIGH)} high priority tasks`,
+                  metaLeft: `${formatNumber(data.sprints.byStatus.ACTIVE)} active sprints`,
+                  metaRight: `${formatNumber(data.sprints.total)} total sprints`,
+                  badgeText: "Priority",
+                  featured: true,
+                },
+                {
+                  id: "billing",
+                  title: "Collected Revenue",
+                  subtitle: `${data.billing.completedPayments} completed of ${data.billing.totalPayments} payments`,
+                  metaLeft: `${data.billing.totalCompletedAmount.toLocaleString()} ${data.billing.currency}`,
+                  metaRight: `${data.billing.pendingPayments} pending`,
+                },
+                {
+                  id: "comments",
+                  title: "Team Collaboration",
+                  subtitle: "Cross-project discussions & task reviews",
+                  metaLeft: `${formatNumber(data.comments.total)} comments`,
+                  metaRight: `${formatNumber(data.teams.total)} teams`,
+                },
+              ]}
+            />
+
+            <WorkspaceMetricsGrid
+              title="Workspace Pulse"
+              viewAllHref="/dashboard/admin/projects"
+              tiles={[
+                {
+                  id: "teams",
+                  title: "Teams",
+                  subtitle: "Active squads",
+                  pillText: `${formatNumber(data.teams.total)} teams`,
+                  icon: "teams",
+                },
+                {
+                  id: "projects",
+                  title: "Projects",
+                  subtitle: "Portfolio scope",
+                  pillText: `${formatNumber(data.projects.total)} active`,
+                  icon: "projects",
+                },
+                {
+                  id: "members",
+                  title: "Members",
+                  subtitle: "Contributors",
+                  pillText: `${formatNumber(data.members.total)} people`,
+                  icon: "members",
+                },
+                {
+                  id: "tasks",
+                  title: "Completion",
+                  subtitle: "Task progress",
+                  pillText: `${formatNumber(data.tasks.completed)}/${formatNumber(data.tasks.total)} done`,
+                  icon: "tasks",
+                },
+              ]}
+            />
+
+            <WelcomeCommandCard
+              firstName={firstName}
+              actions={[
+                { label: "New project", href: "/dashboard/admin/projects" },
+                { label: "Manage members", href: "/dashboard/admin/members" },
+                { label: "Create team", href: "/dashboard/admin/teams" },
+              ]}
+            />
+          </div>
         </div>
       ) : null}
     </div>
@@ -772,7 +842,7 @@ export function ManagerDashboard({ user }: { user: AuthUser }) {
   const firstName = (user.fullName || "there").split(" ")[0];
   const { data, isLoading, error, refetch } = useManagerDashboardStats();
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6 animate-orbrin-enter">
       <PageIntro
         eyebrow="Execution workspace"
         title={`Good morning, ${firstName}`}
@@ -786,36 +856,6 @@ export function ManagerDashboard({ user }: { user: AuthUser }) {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="border-border/70 shadow-none">
-          <CardHeader>
-            <SectionHeading title="Quick actions" />
-          </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-2">
-            <Button variant="outline" className="justify-start" asChild>
-              <Link href="/dashboard/manager/projects">
-                <FolderKanban data-icon="inline-start" /> Manage projects
-              </Link>
-            </Button>
-            <Button variant="outline" className="justify-start" asChild>
-              <Link href="/dashboard/manager/tasks">
-                <ListTodo data-icon="inline-start" /> Assign tasks
-              </Link>
-            </Button>
-            <Button variant="outline" className="justify-start" asChild>
-              <Link href="/dashboard/manager/sprints">
-                <Target data-icon="inline-start" /> Plan sprint
-              </Link>
-            </Button>
-            <Button variant="outline" className="justify-start" asChild>
-              <Link href="/dashboard/manager/members">
-                <Users data-icon="inline-start" /> Team members
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
       {isLoading && !data ? (
         <DashboardLoadingState />
       ) : error ? (
@@ -828,83 +868,126 @@ export function ManagerDashboard({ user }: { user: AuthUser }) {
           onRetry={() => refetch()}
         />
       ) : data ? (
-        <>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <StatCard
-              label="Total teams"
-              value={formatNumber(data.teams.total)}
-              detail="Teams in your org"
-              icon={Users}
-            />
-            <StatCard
-              label="Total projects"
-              value={formatNumber(data.projects.total)}
-              detail="Portfolio health"
-              icon={FolderKanban}
-            />
-            <StatCard
-              label="Total members"
-              value={formatNumber(data.members.total)}
-              detail="Active contributors"
-              icon={Users}
-            />
-            <StatCard
-              label="Total tasks"
-              value={formatNumber(data.tasks.total)}
-              detail="Across the org"
-              icon={ListTodo}
-            />
-          </div>
+        <div className="space-y-5">
+          <DeliveryTimelineCard
+            title="Delivery & Sprint Pipeline"
+            viewAllHref="/dashboard/manager/tasks"
+            rows={[
+              {
+                id: "todo",
+                label: "To Do Queue",
+                sublabel: "Ready for assignment",
+                count: data.tasks.byStatus.TODO,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Queued",
+                tone: "muted",
+              },
+              {
+                id: "in-progress",
+                label: "In Progress",
+                sublabel: "Active team work",
+                count: data.tasks.byStatus.IN_PROGRESS,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Active",
+                tone: "primary",
+              },
+              {
+                id: "review",
+                label: "In Review",
+                sublabel: "Awaiting feedback",
+                count: data.tasks.byStatus.REVIEW,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Pending",
+                tone: "warning",
+              },
+              {
+                id: "done",
+                label: "Completed",
+                sublabel: "Closed tasks",
+                count: data.tasks.byStatus.DONE,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Approved",
+                tone: "success",
+              },
+            ]}
+          />
 
-          <div className="grid gap-4 lg:grid-cols-3">
-            <BreakdownCard
-              title="Task status"
-              items={
-                Object.entries(data.tasks.byStatus ?? {}) as Array<
-                  [string, number]
-                >
-              }
+          <div className="grid gap-5 lg:grid-cols-3">
+            <PriorityHighlightsCard
+              title="Priority & Sprints"
+              viewAllHref="/dashboard/manager/sprints"
+              items={[
+                {
+                  id: "urgent-high",
+                  title: "High & Urgent Workload",
+                  subtitle: `${formatNumber(data.tasks.byPriority.URGENT)} urgent · ${formatNumber(data.tasks.byPriority.HIGH)} high priority`,
+                  metaLeft: `${formatNumber(data.sprints.byStatus.ACTIVE)} active sprints`,
+                  metaRight: `${formatNumber(data.sprints.total)} total sprints`,
+                  badgeText: "Priority",
+                  featured: true,
+                },
+                {
+                  id: "planning",
+                  title: "Sprint Planning",
+                  subtitle: `${formatNumber(data.sprints.byStatus.PLANNING)} upcoming · ${formatNumber(data.sprints.byStatus.COMPLETED)} completed`,
+                  metaLeft: `${formatNumber(data.projects.total)} projects`,
+                  metaRight: `${formatNumber(data.teams.total)} teams`,
+                },
+                {
+                  id: "comments",
+                  title: "Team Collaboration",
+                  subtitle: "Feedback across active tasks",
+                  metaLeft: `${formatNumber(data.comments.total)} comments`,
+                  metaRight: `${formatNumber(data.members.total)} members`,
+                },
+              ]}
             />
-            <BreakdownCard
-              title="Task priority"
-              items={
-                Object.entries(data.tasks.byPriority ?? {}) as Array<
-                  [string, number]
-                >
-              }
-            />
-            <BreakdownCard
-              title="Sprint status"
-              items={
-                Object.entries(data.sprints.byStatus ?? {}) as Array<
-                  [string, number]
-                >
-              }
-            />
-          </div>
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <StatCard
-              label="Completed tasks"
-              value={formatNumber(data.tasks.completed)}
-              detail="Finished work"
-              icon={CheckCircle2}
-              tone="success"
+            <WorkspaceMetricsGrid
+              title="Team & Delivery"
+              viewAllHref="/dashboard/manager/projects"
+              tiles={[
+                {
+                  id: "teams",
+                  title: "Teams",
+                  subtitle: "Active squads",
+                  pillText: `${formatNumber(data.teams.total)} teams`,
+                  icon: "teams",
+                },
+                {
+                  id: "projects",
+                  title: "Projects",
+                  subtitle: "Portfolio health",
+                  pillText: `${formatNumber(data.projects.total)} active`,
+                  icon: "projects",
+                },
+                {
+                  id: "members",
+                  title: "Members",
+                  subtitle: "Contributors",
+                  pillText: `${formatNumber(data.members.total)} people`,
+                  icon: "members",
+                },
+                {
+                  id: "tasks",
+                  title: "Completion",
+                  subtitle: "Task progress",
+                  pillText: `${formatNumber(data.tasks.completed)}/${formatNumber(data.tasks.total)} done`,
+                  icon: "tasks",
+                },
+              ]}
             />
-            <StatCard
-              label="Total sprints"
-              value={formatNumber(data.sprints.total)}
-              detail="Program cadence"
-              icon={Target}
-            />
-            <StatCard
-              label="Total comments"
-              value={formatNumber(data.comments.total)}
-              detail="Team feedback"
-              icon={CalendarDays}
+
+            <WelcomeCommandCard
+              firstName={firstName}
+              actions={[
+                { label: "Manage projects", href: "/dashboard/manager/projects" },
+                { label: "Assign tasks", href: "/dashboard/manager/tasks" },
+                { label: "Plan sprint", href: "/dashboard/manager/sprints" },
+              ]}
             />
           </div>
-        </>
+        </div>
       ) : null}
     </div>
   );
@@ -915,9 +998,9 @@ export function MemberDashboard({ user }: { user: AuthUser }) {
   const { data, isLoading, error, refetch } = useMemberDashboardStats();
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6 animate-orbrin-enter">
       <PageIntro
-        eyebrow="Your work"
+        eyebrow="Personal focus"
         title={`Welcome back, ${firstName}`}
         description="Here is what needs your attention today."
         action={
@@ -929,31 +1012,6 @@ export function MemberDashboard({ user }: { user: AuthUser }) {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="border-border/70 shadow-none">
-          <CardHeader>
-            <SectionHeading title="Quick actions" />
-          </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-2">
-            <Button variant="outline" className="justify-start" asChild>
-              <Link href="/dashboard/member/tasks">
-                <ListTodo data-icon="inline-start" /> View my tasks
-              </Link>
-            </Button>
-            <Button variant="outline" className="justify-start" asChild>
-              <Link href="/dashboard/member/projects">
-                <FolderKanban data-icon="inline-start" /> Browse projects
-              </Link>
-            </Button>
-            <Button variant="outline" className="justify-start" asChild>
-              <Link href="/dashboard/member/sprints">
-                <Target data-icon="inline-start" /> Current sprint
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
       {isLoading && !data ? (
         <DashboardLoadingState />
       ) : error ? (
@@ -966,59 +1024,128 @@ export function MemberDashboard({ user }: { user: AuthUser }) {
           onRetry={() => refetch()}
         />
       ) : data ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            label="Assigned tasks"
-            value={formatNumber(data.tasks.total)}
-            detail="Your active workload"
-            icon={ListTodo}
+        <div className="space-y-5">
+          <DeliveryTimelineCard
+            title="My Task Pipeline"
+            viewAllHref="/dashboard/member/tasks"
+            rows={[
+              {
+                id: "todo",
+                label: "To Do",
+                sublabel: "Ready to start",
+                count: data.tasks.todo,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Queued",
+                tone: "muted",
+              },
+              {
+                id: "in-progress",
+                label: "In Progress",
+                sublabel: "Currently moving",
+                count: data.tasks.inProgress,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Active",
+                tone: "primary",
+              },
+              {
+                id: "review",
+                label: "In Review",
+                sublabel: "Awaiting feedback",
+                count: data.tasks.inReview,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Pending",
+                tone: "warning",
+              },
+              {
+                id: "done",
+                label: "Completed",
+                sublabel: "Closed successfully",
+                count: data.tasks.completed,
+                total: Math.max(data.tasks.total, 1),
+                statusText: "Done",
+                tone: "success",
+              },
+            ]}
           />
-          <StatCard
-            label="To-dos"
-            value={formatNumber(data.tasks.todo)}
-            detail="Ready to start"
-            icon={Target}
-          />
-          <StatCard
-            label="In progress"
-            value={formatNumber(data.tasks.inProgress)}
-            detail="Currently moving"
-            icon={CalendarDays}
-          />
-          <StatCard
-            label="In review"
-            value={formatNumber(data.tasks.inReview)}
-            detail="Awaiting feedback"
-            icon={Clock3}
-          />
-          <StatCard
-            label="Completed"
-            value={formatNumber(data.tasks.completed)}
-            detail="Closed successfully"
-            icon={CheckCircle2}
-            tone="success"
-          />
-          {typeof data.tasks.overdue === "number" ? (
-            <StatCard
-              label="Overdue"
-              value={formatNumber(data.tasks.overdue)}
-              detail="Past due"
-              icon={CircleAlert}
-              tone="warning"
+
+          <div className="grid gap-5 lg:grid-cols-3">
+            <PriorityHighlightsCard
+              title="Focus Queue"
+              viewAllHref="/dashboard/member/tasks"
+              items={[
+                {
+                  id: "in-progress-focus",
+                  title: "Active Workload",
+                  subtitle: `${formatNumber(data.tasks.inProgress)} in progress · ${formatNumber(data.tasks.todo)} to start`,
+                  metaLeft: `${formatNumber(data.tasks.inReview)} in review`,
+                  metaRight:
+                    typeof data.tasks.overdue === "number"
+                      ? `${formatNumber(data.tasks.overdue)} overdue`
+                      : `${formatNumber(data.tasks.total)} assigned`,
+                  badgeText: "Focus",
+                  featured: true,
+                },
+                {
+                  id: "projects-focus",
+                  title: "Assigned Projects",
+                  subtitle: "Projects you contribute to",
+                  metaLeft: `${formatNumber(data.projects.total)} projects`,
+                  metaRight: `${formatNumber(data.tasks.completed)} completed`,
+                },
+                {
+                  id: "comments-focus",
+                  title: "Discussion Activity",
+                  subtitle: "Comments authored across tasks",
+                  metaLeft: `${formatNumber(data.comments.totalAuthored)} comments`,
+                  metaRight: "Active",
+                },
+              ]}
             />
-          ) : null}
-          <StatCard
-            label="Projects"
-            value={formatNumber(data.projects.total)}
-            detail="Assigned to you"
-            icon={FolderKanban}
-          />
-          <StatCard
-            label="Comments authored"
-            value={formatNumber(data.comments.totalAuthored)}
-            detail="Your discussion count"
-            icon={Sparkles}
-          />
+
+            <WorkspaceMetricsGrid
+              title="My Progress"
+              viewAllHref="/dashboard/member/projects"
+              tiles={[
+                {
+                  id: "assigned",
+                  title: "Assigned",
+                  subtitle: "Total tasks",
+                  pillText: `${formatNumber(data.tasks.total)} tasks`,
+                  icon: "tasks",
+                },
+                {
+                  id: "completed",
+                  title: "Completed",
+                  subtitle: "Task progress",
+                  pillText: `${formatNumber(data.tasks.completed)}/${formatNumber(data.tasks.total)} done`,
+                  icon: "tasks",
+                },
+                {
+                  id: "projects",
+                  title: "Projects",
+                  subtitle: "Active scope",
+                  pillText: `${formatNumber(data.projects.total)} projects`,
+                  icon: "projects",
+                },
+                {
+                  id: "comments",
+                  title: "Comments",
+                  subtitle: "Authored",
+                  pillText: `${formatNumber(data.comments.totalAuthored)} notes`,
+                  icon: "comments",
+                },
+              ]}
+            />
+
+            <WelcomeCommandCard
+              firstName={firstName}
+              actions={[
+                { label: "View my tasks", href: "/dashboard/member/tasks" },
+                { label: "Browse projects", href: "/dashboard/member/projects" },
+                { label: "Current sprint", href: "/dashboard/member/sprints" },
+              ]}
+            />
+          </div>
         </div>
       ) : null}
     </div>

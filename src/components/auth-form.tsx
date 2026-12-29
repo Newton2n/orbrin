@@ -459,7 +459,7 @@ export function AuthForm({
   if (success) {
     return (
       <div className="w-full max-w-md">
-        <Card className="border-zinc-200 shadow-sm dark:border-zinc-800">
+        <Card>
           <CardHeader className="space-y-2 px-6 pt-6">
             <CardTitle className="text-xl">
               Email verified
@@ -491,23 +491,23 @@ export function AuthForm({
           aria-label="Sign in"
           className="mb-6 inline-flex items-center gap-2"
         >
-          <Logo className="h-8 w-auto dark:invert" />
+          <Logo className="h-8 w-auto" />
 
           <span className="text-lg font-semibold tracking-tight">
             Orbrin
           </span>
         </Link>
 
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-3xl">
+        <h1 className="type-section text-foreground">
           {currentConfig.title}
         </h1>
 
-        <p className="mt-2 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
+        <p className="type-body mt-2 text-muted-foreground">
           {currentConfig.description}
         </p>
       </div>
 
-      <Card className="border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <Card className="bg-background/50">
         <CardHeader className="sr-only">
           <CardTitle>{currentConfig.title}</CardTitle>
 
@@ -541,7 +541,7 @@ export function AuthForm({
                             field.name === "password" && (
                               <Link
                                 href="/forgot-password"
-                                className="text-xs font-medium text-zinc-500 transition hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                                className="text-xs font-medium text-muted-foreground transition hover:text-primary hover:underline"
                               >
                                 Forgot password?
                               </Link>
@@ -560,7 +560,7 @@ export function AuthForm({
                               autoComplete={field.autoComplete}
                               placeholder={field.placeholder}
                               inputMode={field.inputMode}
-                              className="h-11 rounded-lg border-zinc-200 bg-white pr-10 shadow-none transition focus-visible:ring-2 focus-visible:ring-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:focus-visible:ring-zinc-300"
+                              className="h-10 pr-10"
                             />
 
                             {isPassword && (
@@ -571,7 +571,7 @@ export function AuthForm({
                                     (value) => !value,
                                   )
                                 }
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white"
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
                                 aria-label={
                                   showPassword
                                     ? "Hide password"
@@ -596,7 +596,7 @@ export function AuthForm({
               ))}
 
               {mode === "member" && (
-                <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs leading-5 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+                <div className="rounded-lg border border-border bg-muted/50 p-3 text-xs leading-5 text-muted-foreground">
                   You're joining a team through an invitation.
                   Your organization is determined by the
                   invitation link.
@@ -622,13 +622,13 @@ export function AuthForm({
           </Form>
 
           {mode === "login" && (
-            <div className="mt-5 rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/50">
+            <div className="mt-5 rounded-xl border border-border bg-muted/40 p-3">
               <div className="mb-3">
-                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                <p className="text-sm font-medium text-foreground">
                   Quick Demo Accounts
                 </p>
 
-                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Sign in instantly with a demo role.
                 </p>
               </div>
@@ -674,13 +674,13 @@ export function AuthForm({
           {showGoogle && (
             <>
               <div className="my-5 flex items-center gap-3">
-                <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+                <div className="h-px flex-1 bg-border" />
 
-                <span className="text-xs font-medium text-zinc-400">
+                <span className="text-xs font-medium text-muted-foreground">
                   OR
                 </span>
 
-                <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+                <div className="h-px flex-1 bg-border" />
               </div>
 
               <GoogleLoginButton
@@ -695,11 +695,11 @@ export function AuthForm({
 
           <div className="mt-6 text-center">
             {mode === "login" && (
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="text-sm text-muted-foreground">
                 New to Orbrin?{" "}
                 <Link
                   href="/register-owner"
-                  className="font-medium text-zinc-950 hover:underline dark:text-white"
+                  className="font-medium text-primary hover:underline"
                 >
                   Create a workspace
                 </Link>
@@ -707,11 +707,11 @@ export function AuthForm({
             )}
 
             {mode === "member" && (
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="text-sm text-muted-foreground">
                 Already have an account?{" "}
                 <Link
                   href="/login"
-                  className="font-medium text-zinc-950 hover:underline dark:text-white"
+                  className="font-medium text-primary hover:underline"
                 >
                   Sign in
                 </Link>
@@ -721,7 +721,7 @@ export function AuthForm({
             {mode === "forgot" && (
               <Link
                 href="/login"
-                className="text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                className="text-sm font-medium text-muted-foreground hover:text-primary hover:underline"
               >
                 Back to sign in
               </Link>
@@ -730,7 +730,7 @@ export function AuthForm({
             {mode === "reset" && (
               <Link
                 href="/forgot-password"
-                className="text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                className="text-sm font-medium text-muted-foreground hover:text-primary hover:underline"
               >
                 Didn't receive a code? Send again
               </Link>
@@ -739,7 +739,7 @@ export function AuthForm({
             {mode === "verify" && (
               <button
                 type="button"
-                className="text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                className="text-sm font-medium text-muted-foreground hover:text-primary hover:underline"
                 onClick={async () => {
                   const email = form.getValues("email");
 
@@ -774,7 +774,7 @@ export function AuthForm({
         </CardContent>
       </Card>
 
-      <p className="mt-5 px-4 text-center text-xs leading-5 text-zinc-400 dark:text-zinc-500">
+      <p className="mt-5 px-4 text-center text-xs leading-5 text-muted-foreground">
         By continuing, you agree to Orbrin's Terms and
         Privacy Policy.
       </p>

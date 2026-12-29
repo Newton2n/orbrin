@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "cn";
 
 export function StatCard({
   label,
@@ -12,36 +13,34 @@ export function StatCard({
   value: string;
   detail: string;
   icon: LucideIcon;
-  tone?: "default" | "warning" | "success";
+  tone?: "default" | "warning" | "success" | "info";
 }) {
   return (
-    <Card className="rounded-2xl border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <CardContent className="p-5">
+    <Card variant="elevated" className="transition-all duration-200 hover:-translate-y-0.5">
+      <CardContent className="pt-1">
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              {label}
-            </p>
-            <p className="mt-2 font-heading text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <div className="min-w-0">
+            <p className="type-label text-muted-foreground">{label}</p>
+            <p className="type-numeric mt-2 text-3xl text-foreground">
               {value}
             </p>
           </div>
           <div
-            className={[
-              "grid size-9 place-items-center rounded-md",
+            className={cn(
+              "grid size-9 shrink-0 place-items-center rounded-lg",
               tone === "warning"
-                ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                ? "bg-warning/15 text-warning-foreground dark:text-warning"
                 : tone === "success"
-                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                  : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
-            ].join(" ")}
+                  ? "bg-success/12 text-success"
+                  : tone === "info"
+                    ? "bg-info/12 text-info"
+                    : "bg-primary/10 text-primary",
+            )}
           >
-            <Icon className="size-4" />
+            <Icon className="size-4" aria-hidden="true" />
           </div>
         </div>
-        <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-          {detail}
-        </p>
+        <p className="type-meta mt-3 text-muted-foreground">{detail}</p>
       </CardContent>
     </Card>
   );

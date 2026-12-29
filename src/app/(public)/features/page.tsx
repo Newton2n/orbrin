@@ -1,19 +1,21 @@
 import {
+  ArrowRight,
   CheckCircle,
-  Users,
   Kanban,
   MessageSquare,
-  ArrowRight,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { getCurrentUser } from "../../../actions/auth.action";
+import { PublicLayout } from "../../../components/public-layout";
 import {
   FeatureGrid,
   SectionIntro,
   WorkflowSteps,
 } from "../../../components/public-site";
-import { PublicLayout } from "../../../components/public-layout";
+import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
+import { Card, CardContent } from "../../../components/ui/card";
 
 export default async function FeaturesPage() {
   const result = await getCurrentUser();
@@ -22,16 +24,17 @@ export default async function FeaturesPage() {
 
   return (
     <PublicLayout user={user}>
-      <main className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1 text-xs font-medium text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
+      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center animate-orbrin-enter">
+          <Badge variant="secondary" className="px-3.5 py-1 text-primary">
             The Complete Workspace System
-          </p>
-          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-6xl">
-            Everything your team needs to keep work moving.
+          </Badge>
+          <h1 className="type-hero mt-5 text-foreground">
+            Everything your team needs to{" "}
+            <span className="italic text-primary">keep work moving.</span>
           </h1>
-          <p className="mt-4 text-base leading-7 text-zinc-500 dark:text-zinc-400 sm:text-lg">
-            ORBRIN connects team organization, dynamic project lifecycles, and
+          <p className="type-body-lg mt-4 text-muted-foreground">
+            Orbrin connects team organization, dynamic project lifecycles, and
             agile execution without adding heavy process.
           </p>
         </div>
@@ -47,116 +50,112 @@ export default async function FeaturesPage() {
           </div>
         </div>
 
-        <div className="mt-32 space-y-24">
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="mt-24 space-y-20">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-lg bg-zinc-100 p-2 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
+              <div className="inline-flex size-10 items-center justify-center rounded-lg bg-primary/15 text-primary">
                 <Users className="size-5" />
               </div>
-              <h2 className="mt-5 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl">
+              <h2 className="type-section mt-5 text-foreground">
                 Create teams and orchestrate projects effortlessly.
               </h2>
-              <p className="mt-4 text-sm leading-6 text-zinc-500 dark:text-zinc-400 sm:text-base">
+              <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-base">
                 Group members into specialized squads, assign multi-layered
                 projects directly to teams, and maintain crystal-clear
                 boundaries of ownership across your entire organization.
               </p>
-              <ul className="mt-6 flex flex-col gap-3 text-sm text-zinc-600 dark:text-zinc-300">
+              <ul className="mt-6 flex flex-col gap-3 text-sm text-foreground">
                 <li className="flex items-center gap-3">
-                  <CheckCircle className="size-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="size-4 shrink-0 text-success" />
                   <span>Granular team permission and role assignments</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <CheckCircle className="size-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="size-4 shrink-0 text-success" />
                   <span>One-click assignment of complex projects to teams</span>
                 </li>
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-zinc-200 bg-zinc-50/50 p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50">
-              <div className="flex items-center justify-between border-b border-zinc-200 pb-4 dark:border-zinc-800">
-                <div className="flex items-center gap-3">
-                  <div className="grid size-9 place-items-center rounded-md bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold text-xs">
-                    EN
+            <Card className="bg-secondary/50">
+              <CardContent className="pt-1">
+                <div className="flex items-center justify-between border-b border-border pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="grid size-9 place-items-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground">
+                      EN
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        Engineering Squad
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        4 active projects assigned
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
-                      Engineering Squad
+                  <Badge variant="success">Active</Badge>
+                </div>
+                <div className="mt-4 space-y-3">
+                  <div className="rounded-lg border border-border bg-card p-3">
+                    <p className="text-xs font-semibold text-foreground">
+                      Core Architecture Migration
                     </p>
-                    <p className="text-xs text-zinc-400">
-                      4 active projects assigned
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Assigned to Lead Platform Team • Due Q3
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-card p-3">
+                    <p className="text-xs font-semibold text-foreground">
+                      Design System Tokens
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Assigned to UI/UX Product Guild • In progress
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                  Active
-                </span>
-              </div>
-              <div className="mt-4 space-y-3">
-                <div className="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
-                  <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                    Core Architecture Migration
-                  </p>
-                  <p className="mt-1 text-[11px] text-zinc-400">
-                    Assigned to Lead Platform Team • Due Q3
-                  </p>
-                </div>
-                <div className="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
-                  <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                    Design System Tokens
-                  </p>
-                  <p className="mt-1 text-[11px] text-zinc-400">
-                    Assigned to UI/UX Product Guild • In progress
-                  </p>
-                </div>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
           </div>
 
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-            <div className="order-2 lg:order-1 rounded-2xl border border-zinc-200 bg-zinc-50/50 p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50">
-              <div className="space-y-4">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <Card className="order-2 bg-secondary/50 lg:order-1">
+              <CardContent className="space-y-4 pt-1">
                 <div className="flex items-center justify-between">
-                  <span className="rounded bg-zinc-200/80 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                    TASK-849
-                  </span>
-                  <span className="text-xs text-emerald-500 font-medium">
-                    In Review
-                  </span>
+                  <Badge variant="secondary">TASK-849</Badge>
+                  <Badge variant="default">In Review</Badge>
                 </div>
-                <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                <h4 className="text-sm font-semibold text-foreground">
                   Implement secure OAuth token rotation
                 </h4>
-                <div className="flex items-center gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
-                  <MessageSquare className="size-3.5 text-zinc-400" />
+                <div className="flex items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+                  <MessageSquare className="size-3.5" />
                   <span>3 comments on task thread</span>
                 </div>
-                <div className="rounded-lg bg-white p-3 border border-zinc-200 dark:border-zinc-800 dark:bg-zinc-900 text-xs text-zinc-600 dark:text-zinc-400">
+                <div className="rounded-lg border border-border bg-card p-3 text-xs text-muted-foreground">
                   &quot;Updated the refresh token logic. Ready for final
-                  security review.&quot; — Newton Bepari
+                  security review.&quot;
                 </div>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
 
             <div className="order-1 lg:order-2">
-              <div className="inline-flex items-center gap-2 rounded-lg bg-zinc-100 p-2 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
+              <div className="inline-flex size-10 items-center justify-center rounded-lg bg-primary/15 text-primary">
                 <CheckCircle className="size-5" />
               </div>
-              <h2 className="mt-5 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl">
+              <h2 className="type-section mt-5 text-foreground">
                 Precision task assignments and contextual collaboration.
               </h2>
-              <p className="mt-4 text-sm leading-6 text-zinc-500 dark:text-zinc-400 sm:text-base">
+              <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-base">
                 Break projects into manageable tasks, delegate ownership
                 instantly to team members, and keep all relevant engineering or
                 design comments right inside the task stream.
               </p>
-              <ul className="mt-6 flex flex-col gap-3 text-sm text-zinc-600 dark:text-zinc-300">
+              <ul className="mt-6 flex flex-col gap-3 text-sm text-foreground">
                 <li className="flex items-center gap-3">
-                  <CheckCircle className="size-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="size-4 shrink-0 text-success" />
                   <span>Direct member assignment with priority levels</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <CheckCircle className="size-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="size-4 shrink-0 text-success" />
                   <span>
                     Rich inline discussions and contextual thread comments
                   </span>
@@ -165,60 +164,59 @@ export default async function FeaturesPage() {
             </div>
           </div>
 
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-lg bg-zinc-100 p-2 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
+              <div className="inline-flex size-10 items-center justify-center rounded-lg bg-primary/15 text-primary">
                 <Kanban className="size-5" />
               </div>
-              <h2 className="mt-5 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl">
+              <h2 className="type-section mt-5 text-foreground">
                 Sprints and Kanban boards built for continuous momentum.
               </h2>
-              <p className="mt-4 text-sm leading-6 text-zinc-500 dark:text-zinc-400 sm:text-base">
+              <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-base">
                 Create structured sprints for your projects, track progress
-                visually across custom Kanban board statuses (Backlog, In
-                Progress, In Review, Completed), and never lose sight of a
+                visually across task statuses, and never lose sight of a
                 delivery milestone.
               </p>
-              <ul className="mt-6 flex flex-col gap-3 text-sm text-zinc-600 dark:text-zinc-300">
+              <ul className="mt-6 flex flex-col gap-3 text-sm text-foreground">
                 <li className="flex items-center gap-3">
-                  <CheckCircle className="size-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="size-4 shrink-0 text-success" />
                   <span>
                     Time-boxed sprint creation tied directly to project goals
                   </span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <CheckCircle className="size-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="size-4 shrink-0 text-success" />
                   <span>Interactive Kanban board status tracking</span>
                 </li>
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-zinc-200 bg-zinc-50/50 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
-                <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-                  To Do (Sprint 12)
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-secondary/50 p-5">
+              <div className="rounded-lg border border-border bg-card p-3.5">
+                <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                  To Do
                 </p>
                 <div className="mt-3 space-y-2">
-                  <div className="rounded border border-zinc-200 bg-zinc-50 p-2 dark:border-zinc-800 dark:bg-zinc-950 text-xs">
-                    <p className="font-medium text-zinc-800 dark:text-zinc-200">
+                  <div className="rounded-md border border-border bg-background p-2.5 text-xs">
+                    <p className="font-medium text-foreground">
                       API rate limiting
                     </p>
-                    <span className="text-[10px] text-zinc-400">
+                    <span className="text-[11px] text-muted-foreground">
                       High Priority
                     </span>
                   </div>
                 </div>
               </div>
-              <div className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
-                <p className="text-[11px] font-semibold text-emerald-500 uppercase tracking-wider">
+              <div className="rounded-lg border border-border bg-card p-3.5">
+                <p className="text-xs font-semibold tracking-wider text-success uppercase">
                   Completed
                 </p>
                 <div className="mt-3 space-y-2">
-                  <div className="rounded border border-emerald-500/20 bg-emerald-500/5 p-2 text-xs">
-                    <p className="font-medium text-zinc-800 dark:text-zinc-200">
+                  <div className="rounded-md border border-success/25 bg-success/5 p-2.5 text-xs">
+                    <p className="font-medium text-foreground">
                       Database indexing
                     </p>
-                    <span className="text-[10px] text-emerald-500">Done</span>
+                    <span className="text-[11px] text-success">Done</span>
                   </div>
                 </div>
               </div>
@@ -226,7 +224,7 @@ export default async function FeaturesPage() {
           </div>
         </div>
 
-        <div className="mt-32">
+        <div className="mt-24">
           <SectionIntro
             eyebrow="Operating Rhythm"
             title="A clear path through the work."
@@ -237,22 +235,19 @@ export default async function FeaturesPage() {
           </div>
         </div>
 
-        <div className="mt-28 rounded-3xl border border-zinc-200 bg-zinc-900 px-8 py-16 text-white text-center shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        <div className="glass-elevated mt-24 rounded-2xl px-8 py-14 text-center">
+          <h2 className="type-display text-foreground">
             Ready to bring absolute clarity to your team?
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm text-zinc-400 sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm text-muted-foreground sm:text-base">
             Set up your organization, invite team members, and launch your first
             sprint in under two minutes.
           </p>
           <div className="mt-8 flex justify-center gap-4">
-            <Button
-              asChild
-              className="h-11 px-6 bg-white text-zinc-900 hover:bg-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-            >
+            <Button size="lg" asChild>
               <Link href={isAuthenticated ? "/dashboard" : "/register-owner"}>
-                {isAuthenticated ? "Go to Dashboard" : "Get started now"}{" "}
-                <ArrowRight className="ml-2 size-4" />
+                {isAuthenticated ? "Go to Dashboard" : "Get started now"}
+                <ArrowRight />
               </Link>
             </Button>
           </div>

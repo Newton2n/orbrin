@@ -148,13 +148,23 @@ function PageHeader({
             <DialogTitle>{action}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-4 py-2">
-            <label className="flex flex-col gap-2 text-sm font-medium">
+            <label
+              htmlFor="workspace-item-name"
+              className="flex flex-col gap-2 text-sm font-medium"
+            >
               Name
-              <Input placeholder="Give this item a name" />
+              <Input
+                id="workspace-item-name"
+                placeholder="Give this item a name"
+              />
             </label>
-            <label className="flex flex-col gap-2 text-sm font-medium">
+            <label
+              htmlFor="workspace-item-desc"
+              className="flex flex-col gap-2 text-sm font-medium"
+            >
               Description
               <textarea
+                id="workspace-item-desc"
                 className="min-h-24 rounded-md border border-input bg-background px-3 py-2 text-sm"
                 placeholder="Add context for your team"
               />
@@ -194,7 +204,7 @@ function ProjectRows() {
       <CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between">
         <CardTitle>All projects</CardTitle>
         <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-9"
             placeholder="Search projects"
@@ -384,7 +394,7 @@ export function WorkspaceView({ section }: { section: string[] }) {
         />
         <div className="flex flex-col gap-4 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input className="pl-9" placeholder="Search tasks" />
           </div>
           <Select defaultValue="all">
@@ -433,7 +443,7 @@ export function WorkspaceView({ section }: { section: string[] }) {
             ].map((item, index) => (
               <div key={item} className="flex items-center gap-4 px-6 py-5">
                 <div className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary">
-                  <Activity />
+                  <Activity className="size-4" />
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium">{item}</p>
@@ -441,7 +451,7 @@ export function WorkspaceView({ section }: { section: string[] }) {
                     {index + 2} hours ago · Workspace activity
                   </p>
                 </div>
-                <ArrowUpRight className="text-muted-foreground" />
+                <ArrowUpRight className="size-4 text-muted-foreground" />
               </div>
             ))}
           </CardContent>
@@ -477,7 +487,7 @@ export function WorkspaceView({ section }: { section: string[] }) {
                     {value}
                   </p>
                 </div>
-                <Icon className="text-muted-foreground" />
+                <Icon className="size-5 text-muted-foreground" />
               </div>
             </CardContent>
           </Card>
@@ -509,7 +519,7 @@ export function WorkspaceView({ section }: { section: string[] }) {
           <CardContent className="flex flex-col gap-4">
             {tasks.map((task) => (
               <div key={task.title} className="flex gap-3">
-                <Clock3 className="mt-0.5 text-muted-foreground" />
+                <Clock3 className="mt-0.5 size-4 text-muted-foreground" />
                 <div>
                   <p className="text-sm font-medium">{task.title}</p>
                   <p className="mt-1 text-xs text-muted-foreground">

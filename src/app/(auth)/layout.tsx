@@ -1,126 +1,146 @@
-import type { ReactNode } from "react";
-import Link from "next/link";
 import { KeyRound, ShieldCheck, UserPlus } from "lucide-react";
-
-import { cn } from "cn";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { OrbrinHeroOrbital } from "@/components/brand/orbrin-illustrations";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { ThemeToggle } from "../../components/theme-toggle";
 import Logo from "../../components/shared/logo";
+import { ThemeToggle } from "../../components/theme-toggle";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="relative min-h-screen bg-background">
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between py-2">
-          <Link href="/" aria-label="Home" className="flex items-center gap-2.5">
-            <Logo className="h-8 w-auto dark:invert" />
-            <span className="text-sm font-medium text-foreground">Orbrin</span>
+    <main className="orbrin-ambient-auth grid min-h-svh lg:grid-cols-[0.44fr_0.56fr]">
+      {/* Left Architectural Dark Chocolate & Caramel Rail */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-gradient-to-br from-[#4B2E2B] via-[#3A221F] to-[#8C5A3C]/85 p-10 text-[#FFF8F0] lg:flex xl:p-14">
+        <div className="relative z-10 flex items-center justify-between">
+          <Link
+            href="/"
+            aria-label="Orbrin home"
+            className="flex items-center gap-2.5"
+          >
+            <Logo variant="onDark" className="h-8 w-auto" />
+            <span className="font-heading text-base font-bold tracking-tight text-[#FFF8F0]">
+              Orbrin
+            </span>
+          </Link>
+          <span className="rounded-full border border-[#C08552]/40 bg-[#C08552]/15 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#FFF8F0]">
+            WORKSPACE
+          </span>
+        </div>
+
+        <div className="relative z-10 my-auto space-y-8 py-10">
+          <div>
+            <p className="type-eyebrow text-[#C08552]">
+              Role-scoped access
+            </p>
+            <h2 className="type-display mt-3 text-[#FFF8F0]">
+              One sign-in. Every project your team is running.
+            </h2>
+            <p className="mt-3 max-w-md text-sm leading-6 text-[#FFF8F0]/75">
+              Your role decides what you see the moment you land — nothing to
+              configure, nothing to wait on.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#FFF8F0]/18 bg-[#FFF8F0]/8 p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,248,240,0.22)]">
+            <div className="flex items-center justify-between border-b border-[#FFF8F0]/12 pb-3">
+              <p className="text-sm font-medium text-[#FFF8F0]">
+                Northwind Studio
+              </p>
+              <span className="flex items-center gap-1.5 text-xs text-[#FFF8F0]/90">
+                <span className="size-1.5 rounded-full bg-[#C08552]" />
+                Live workspace
+              </span>
+            </div>
+            <div className="mt-3 space-y-2.5">
+              <PreviewRow initials="AK" name="Amara Kim" roleLabel="Admin" />
+              <PreviewRow initials="MR" name="Milo Reyes" roleLabel="Manager" />
+              <PreviewRow initials="SB" name="Sara Beck" roleLabel="Member" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 text-xs">
+            <FlowPill icon={KeyRound} title="Fast sign-in" />
+            <FlowPill icon={UserPlus} title="Invite links" />
+            <FlowPill icon={ShieldCheck} title="Role access" />
+          </div>
+        </div>
+
+        <div className="pointer-events-none absolute -right-24 -bottom-24 w-96 opacity-20">
+          <OrbrinHeroOrbital />
+        </div>
+
+        <div className="relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#FFF8F0]/15 pt-5 text-xs text-[#FFF8F0]/75">
+          <FooterLink href="/login">Sign in</FooterLink>
+          <FooterLink href="/register-owner">Create workspace</FooterLink>
+          <FooterLink href="/forgot-password">Reset password</FooterLink>
+          <FooterLink href="/register-member">Have an invitation?</FooterLink>
+        </div>
+      </aside>
+
+      {/* Right Open Glass Form Canvas */}
+      <section className="orbrin-blueprint-grid flex min-h-svh flex-col px-4 py-6 sm:px-8 lg:px-14">
+        <div className="flex items-center justify-between lg:justify-end">
+          <Link
+            href="/"
+            aria-label="Orbrin home"
+            className="flex items-center gap-2 lg:hidden"
+          >
+            <Logo className="h-7 w-auto" />
+            <span className="font-heading text-sm font-bold text-foreground">
+              Orbrin
+            </span>
           </Link>
           <ThemeToggle />
         </div>
 
-        <div className="my-auto grid w-full overflow-hidden rounded-xl border border-border bg-card shadow-sm lg:grid-cols-2">
-          <section className="flex items-center justify-center p-6 sm:p-10 lg:p-14">
-            <div className="w-full max-w-sm">{children}</div>
-          </section>
-
-          <section className="hidden border-l border-border bg-muted/40 lg:flex">
-            <div className="flex w-full flex-col justify-between p-10 xl:p-12">
-              <div>
-                <h2 className="text-[26px] font-semibold leading-[1.25] tracking-tight text-foreground xl:text-[30px]">
-                  One sign-in. Every project your team is running.
-                </h2>
-                <p className="mt-3 max-w-[34ch] text-sm leading-6 text-muted-foreground">
-                  Your role decides what you see the moment you land —
-                  nothing to configure, nothing to wait on.
-                </p>
-              </div>
-
-              <div className="my-8 rounded-lg border border-border bg-card p-4 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-foreground">Northwind Studio</p>
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                    4 online
-                  </span>
-                </div>
-
-                <Separator className="my-3" />
-
-                <div className="space-y-3">
-                  <PreviewRow initials="AK" name="Amara Kim" role="Admin" />
-                  <PreviewRow initials="MR" name="Milo Reyes" role="Manager" />
-                  <PreviewRow initials="SB" name="Sara Beck" role="Member" />
-                </div>
-              </div>
-
-              <div className="relative space-y-5 pl-9">
-                <div className="absolute bottom-2 left-[15px] top-2 w-px bg-border" />
-                <FlowStep icon={KeyRound} active title="Sign in" description="Email and password, or continue with Google." />
-                <FlowStep icon={UserPlus} title="Join your team" description="New members arrive through an invitation link." />
-                <FlowStep icon={ShieldCheck} title="Get the right access" description="Admin, Manager, and Member each see something different." />
-              </div>
-
-              <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-sm text-muted-foreground">
-                <FooterLink href="/login">Login</FooterLink>
-                <FooterLink href="/forgot-password">Forgot password</FooterLink>
-                <FooterLink href="/register-member">Have an invitation?</FooterLink>
-              </div>
-            </div>
-          </section>
+        <div className="animate-orbrin-scale my-auto flex w-full justify-center py-8">
+          <div className="glass-elevated w-full max-w-md rounded-2xl p-6 sm:p-8">
+            {children}
+          </div>
         </div>
-      </div>
+      </section>
     </main>
   );
 }
 
-function PreviewRow({ initials, name, role }: { initials: string; name: string; role: string }) {
+function PreviewRow({
+  initials,
+  name,
+  roleLabel,
+}: {
+  initials: string;
+  name: string;
+  roleLabel: string;
+}) {
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2.5">
-        <Avatar className="h-6 w-6">
-          <AvatarFallback className="bg-muted text-[10px] font-medium text-muted-foreground">
+        <Avatar className="size-6">
+          <AvatarFallback className="bg-[#C08552]/30 text-[10px] font-semibold text-[#FFF8F0]">
             {initials}
           </AvatarFallback>
         </Avatar>
-        <span className="text-sm text-foreground">{name}</span>
+        <span className="text-sm text-[#FFF8F0]">{name}</span>
       </div>
-      <Badge variant="secondary" className="font-normal text-muted-foreground">
-        {role}
+      <Badge className="border-[#C08552]/35 bg-[#C08552]/20 font-normal text-[#FFF8F0]">
+        {roleLabel}
       </Badge>
     </div>
   );
 }
 
-function FlowStep({
+function FlowPill({
   icon: Icon,
   title,
-  description,
-  active = false,
 }: {
   icon: typeof KeyRound;
   title: string;
-  description: string;
-  active?: boolean;
 }) {
   return (
-    <div className="relative flex gap-3">
-      <span
-        className={cn(
-          "absolute -left-9 top-0 flex h-[30px] w-[30px] items-center justify-center rounded-md border",
-          active
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-border bg-card text-muted-foreground"
-        )}
-      >
-        <Icon className="h-[15px] w-[15px]" strokeWidth={1.75} />
-      </span>
-      <div>
-        <p className="text-sm font-medium text-foreground">{title}</p>
-        <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{description}</p>
-      </div>
+    <div className="flex items-center gap-2 rounded-lg border border-[#FFF8F0]/18 bg-[#FFF8F0]/8 px-3 py-2 text-[#FFF8F0]/90 backdrop-blur-xs">
+      <Icon className="size-3.5 shrink-0 text-[#C08552]" strokeWidth={1.75} />
+      <span className="truncate font-medium">{title}</span>
     </div>
   );
 }
@@ -129,7 +149,7 @@ function FooterLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link
       href={href}
-      className="underline decoration-border decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="transition-colors hover:text-[#C08552] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C08552]"
     >
       {children}
     </Link>

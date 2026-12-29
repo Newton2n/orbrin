@@ -150,23 +150,23 @@ export default function RegisterOwnerPage() {
           aria-label="Sign in"
           className="mb-6 inline-flex items-center gap-2"
         >
-          <Logo className="h-8 w-auto dark:invert" />
+          <Logo className="h-8 w-auto" />
 
           <span className="text-lg font-semibold">
             Orbrin
           </span>
         </Link>
 
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="type-section text-foreground">
           Create your workspace
         </h1>
 
-        <p className="mt-2 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
+        <p className="type-body mt-2 text-muted-foreground">
           Set up your organization and become its owner.
         </p>
       </div>
 
-      <Card className="border-zinc-200 shadow-sm dark:border-zinc-800">
+      <Card className="bg-background/50">
         <CardHeader className="sr-only">
           <CardTitle>Create workspace</CardTitle>
 
@@ -252,7 +252,7 @@ export default function RegisterOwnerPage() {
                               (value) => !value,
                             )
                           }
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:text-foreground"
                           aria-label={
                             showPassword
                               ? "Hide password"
@@ -273,8 +273,8 @@ export default function RegisterOwnerPage() {
                 )}
               />
 
-              <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">
-                <p className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-400">
+              <div className="border-t border-border pt-4">
+                <p className="mb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   Workspace
                 </p>
 
@@ -321,7 +321,7 @@ export default function RegisterOwnerPage() {
                         />
                       </FormControl>
 
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-xs text-muted-foreground">
                         Used to identify your workspace.
                       </p>
 
@@ -349,11 +349,11 @@ export default function RegisterOwnerPage() {
           </Form>
 
           <div className="mt-6 text-center">
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="text-sm text-muted-foreground">
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-medium text-zinc-950 hover:underline dark:text-white"
+                className="font-medium text-primary hover:underline"
               >
                 Sign in
               </Link>

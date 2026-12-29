@@ -35,7 +35,7 @@ export function Providers({ children }: ProvidersProps) {
       <GoogleOAuthProvider clientId={googleClientId}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >

@@ -2,7 +2,7 @@ import { Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { getCurrentUser } from "@/actions/auth.action";
 import { PublicLayout } from "@/components/public-layout";
-
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -13,49 +13,46 @@ export default async function PricingPage() {
 
   return (
     <PublicLayout user={user}>
-      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="mb-2 flex items-center justify-center gap-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-black dark:bg-white" />
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">
-              Orbrin Pricing
-            </p>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
-            One plan. Everything you need.
+      <main className="orbrin-blueprint-grid mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center animate-orbrin-enter">
+          <p className="type-eyebrow text-primary">
+            Orbrin Pricing
+          </p>
+          <h1 className="type-hero mt-3 text-foreground">
+            One plan. <span className="italic text-primary">Everything</span> you need.
           </h1>
-          <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400 sm:text-base">
+          <p className="type-body-lg mt-3 text-muted-foreground">
             No complicated tiers or hidden limits. Full access to our complete
             workspace toolkit.
           </p>
         </div>
 
-        <div className="mt-16 mx-auto max-w-sm">
-          <Card className="relative overflow-visible mt-4 border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 rounded-full bg-zinc-900 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow-md dark:bg-zinc-100 dark:text-zinc-900">
-              <Sparkles className="size-3" /> Pro Workspace
+        <div className="mx-auto mt-14 max-w-md animate-orbrin-enter-1">
+          <Card variant="elevated" className="relative overflow-visible border-primary/35">
+            <div className="absolute -top-3.5 left-1/2 z-20 -translate-x-1/2">
+              <Badge variant="solid" className="gap-1.5 px-3 py-1 shadow-xs">
+                <Sparkles className="size-3" /> Pro Workspace
+              </Badge>
             </div>
 
-            <CardHeader className="px-5 pt-7 sm:px-6 sm:pt-8 text-center">
-              <CardTitle className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-                Pro Plan
-              </CardTitle>
-              <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            <CardHeader className="pt-8 text-center">
+              <CardTitle className="type-subsection">Pro Plan</CardTitle>
+              <p className="type-body mt-1 text-muted-foreground">
                 The complete operating system for modern high-performing teams.
               </p>
             </CardHeader>
 
-            <CardContent className="px-5 pb-6 sm:px-6 sm:pb-8">
-              <div className="text-center pt-2">
+            <CardContent className="pb-8">
+              <div className="pt-2 text-center">
                 <div className="flex items-baseline justify-center gap-1">
-                  <span className="text-4xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                  <span className="type-numeric text-4xl text-foreground">
                     $20
                   </span>
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  <span className="type-meta font-medium text-muted-foreground">
                     / month
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-zinc-400 dark:text-zinc-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Billed monthly. Cancel anytime.
                 </p>
               </div>
@@ -70,9 +67,9 @@ export default async function PricingPage() {
                 ].map((item) => (
                   <li
                     key={item}
-                    className="flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300"
+                    className="flex items-center gap-2.5 text-sm text-foreground"
                   >
-                    <div className="grid size-4 shrink-0 place-items-center rounded-full bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
+                    <div className="grid size-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
                       <Check className="size-3" />
                     </div>
                     <span>{item}</span>
@@ -80,11 +77,8 @@ export default async function PricingPage() {
                 ))}
               </ul>
 
-              <Button
-                className="mt-8 h-11 w-full rounded-md bg-zinc-900 text-sm font-medium text-white shadow-sm transition hover:bg-zinc-800 disabled:cursor-not-allowed dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
-                asChild
-              >
-                <Link href={isAuthenticated ? "/dashboard" : "/login"}>
+              <Button size="lg" className="mt-8 w-full" asChild>
+                <Link href={isAuthenticated ? "/dashboard" : "/register-owner"}>
                   {isAuthenticated ? "Go to Dashboard" : "Get started with Pro"}
                 </Link>
               </Button>
