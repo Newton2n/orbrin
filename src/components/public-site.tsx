@@ -1,10 +1,8 @@
 "use client";
 
-
 import {
   ArrowRight,
   Check,
-  Circle,
   Command,
   FolderKanban,
   Menu,
@@ -15,78 +13,81 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ThemeToggle, ThemeOptions } from "./theme-toggle";
+import { useState } from "react";
+import type { AuthUser, Role } from "@/features/auth/types/auth.types";
+import { cn } from "cn";
+import { UserMenu } from "./dashboard/user-menu";
+import Logo from "./shared/logo";
+import { ThemeOptions, ThemeToggle } from "./theme-toggle";
 import { Button } from "./ui/button";
-import { Card, CardContent } from "./ui/card";
 import { Separator } from "./ui/separator";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "./ui/sheet";
-import Logo from "./shared/logo";
-import { UserMenu } from "./dashboard/user-menu";
-import type { AuthUser, Role } from "@/features/auth/types/auth.types";
-
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/features", label: "Features" },
+  { href: "/", label: "Overview" },
+  { href: "/features", label: "Platform" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
-
 
 interface PublicHeaderProps {
   user?: AuthUser | null;
 }
 
-
-interface PublicNavProps {
+function PublicNav({
+  isMobile = false,
+  closeSheet,
+}: {
   isMobile?: boolean;
   closeSheet?: () => void;
-}
-
-
-function PublicNav({ isMobile = false, closeSheet }: PublicNavProps) {
+}) {
   const pathname = usePathname();
 
-
-  return (
-    <nav
-      className={
-        isMobile
-          ? "mt-4 flex flex-col gap-1.5 px-1"
-          : "hidden items-center gap-7 md:flex"
-      }
-    >
-      {links.map((link) => {
-        const isActive = pathname === link.href;
-
-
-        if (isMobile) {
+  if (isMobile) {
+    return (
+      <nav aria-label="Primary navigation" className="mt-4 flex flex-col gap-1">
+        {links.map((link) => {
+          const isActive = pathname === link.href;
           return (
             <Link
               key={link.href}
               href={link.href}
               onClick={closeSheet}
-              className={`flex min-h-11 items-center rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "flex min-h-10 items-center rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-50"
-                  : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
-              }`}
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+              )}
             >
               {link.label}
             </Link>
           );
-        }
+        })}
+      </nav>
+    );
+  }
 
-
+  return (
+    <nav
+      aria-label="Primary navigation"
+      className="glass-ultra hidden items-center gap-0.5 rounded-full p-1 lg:flex"
+    >
+      {links.map((link) => {
+        const isActive = pathname === link.href;
         return (
           <Link
             key={link.href}
             href={link.href}
-            className={`relative text-sm transition-colors py-1 ${
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150",
               isActive
-                ? "font-semibold text-zinc-900 dark:text-zinc-50 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-zinc-900 dark:after:bg-zinc-50"
-                : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-            }`}
+                ? "glass-strong text-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
           >
             {link.label}
           </Link>
@@ -96,87 +97,73 @@ function PublicNav({ isMobile = false, closeSheet }: PublicNavProps) {
   );
 }
 
-
-export function PublicHeader({
-  user = null,
-}: PublicHeaderProps) {
+export function PublicHeader({ user = null }: PublicHeaderProps) {
   const role: Role = user?.memberships[0]?.role ?? "MEMBER";
-
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-950/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
+    <header className="glass-strong sticky top-0 z-40 rounded-none border-x-0 border-t-0">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          aria-label="Home"
-          className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
+          aria-label="Orbrin home"
+          className="flex min-w-0 items-center gap-2.5"
         >
-          <Logo className="h-7 w-auto shrink-0 dark:invert" />
-          <span className="truncate">ORBRIN</span>
+          <Logo className="h-7 w-auto shrink-0" />
+          <span className="font-heading text-base font-bold tracking-tight text-foreground">
+            Orbrin
+          </span>
+          <span className="hidden rounded-full border border-border bg-card px-2 py-0.5 font-mono text-[10px] font-medium text-muted-foreground lg:inline-block">
+            WORKSPACE
+          </span>
         </Link>
-
 
         <PublicNav />
 
-
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <ThemeToggle />
-
 
           {user ? (
             <UserMenu user={user} role={role} showDashboard />
           ) : (
             <>
-              <Button
-                variant="ghost"
-                asChild
-                className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
-              >
+              <Button variant="ghost" size="sm" asChild>
                 <Link href="/login">Sign in</Link>
               </Button>
 
-
-              <Button
-                asChild
-                className="bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
-              >
+              <Button size="sm" asChild>
                 <Link href="/register-owner">
-                  Get started <ArrowRight className="ml-1.5 size-4" />
+                  Get started
+                  <ArrowRight className="size-3.5" />
                 </Link>
               </Button>
             </>
           )}
         </div>
 
-
-        <Sheet>
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger
             render={
-              <button
-                type="button"
-                className="inline-flex size-10 items-center justify-center rounded-xl text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:focus-visible:ring-zinc-600 md:hidden"
+              <Button
+                variant="ghost"
+                size="icon"
+                className="lg:hidden"
                 aria-label="Open navigation"
               />
             }
           >
-            <Menu aria-hidden="true" />
+            <Menu className="size-5" aria-hidden="true" />
           </SheetTrigger>
 
-
           <SheetContent className="flex w-full flex-col justify-between overflow-y-auto p-0 sm:max-w-sm">
-            <div className="px-5 pb-6 pt-5">
-              <div className="flex items-center justify-between border-b border-zinc-200 pb-4 dark:border-zinc-800">
-                <SheetTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  ORBRIN navigation
-                </SheetTitle>
+            <div className="px-5 pt-5 pb-6">
+              <div className="flex items-center justify-between border-b border-border pb-4">
+                <SheetTitle>Orbrin</SheetTitle>
               </div>
 
+              <PublicNav isMobile closeSheet={() => setMobileOpen(false)} />
 
-              <PublicNav isMobile />
-
-
-              <Separator className="my-5 dark:bg-zinc-800" />
-
+              <Separator className="my-5" />
 
               <div className="flex flex-col gap-2">
                 {user ? (
@@ -188,31 +175,33 @@ export function PublicHeader({
                   />
                 ) : (
                   <>
-                    <Link
-                      href="/login"
-                      className="flex min-h-11 items-center rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
-                    >
-                      Sign in
-                    </Link>
+                    <Button variant="outline" asChild className="w-full">
+                      <Link
+                        href="/login"
+                        onClick={() => setMobileOpen(false)}
+                      >
+                        Sign in
+                      </Link>
+                    </Button>
 
-
-                    <Button
-                      asChild
-                      className="mt-2 h-11 w-full rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
-                    >
-                      <Link href="/register">Get started</Link>
+                    <Button asChild className="w-full">
+                      <Link
+                        href="/register-owner"
+                        onClick={() => setMobileOpen(false)}
+                      >
+                        Get started
+                        <ArrowRight className="size-4" />
+                      </Link>
                     </Button>
                   </>
                 )}
               </div>
             </div>
 
-
-            <div className="border-t border-zinc-200 px-5 py-5 dark:border-zinc-800">
-              <p className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
-                Theme preference
+            <div className="border-t border-border px-5 py-5">
+              <p className="mb-3 text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                Appearance
               </p>
-
 
               <div className="flex justify-center">
                 <ThemeOptions />
@@ -225,165 +214,208 @@ export function PublicHeader({
   );
 }
 
-
 export function PublicFooter() {
   return (
-    <footer className="border-t border-zinc-200/80 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/30">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-5 lg:px-8">
-        <div className="lg:col-span-2">
-          <Link
-            href="/"
-            aria-label="Home"
-            className="flex items-center gap-2 font-heading text-lg font-semibold text-zinc-900 dark:text-zinc-50"
-          >
-            <Logo className="h-7 w-auto dark:invert" />
-            ORBRIN
-          </Link>
-
-
-          <p className="mt-3 max-w-xs text-sm leading-6 text-zinc-500 dark:text-zinc-400">
-            A focused workspace for teams that want clarity without complexity.
-          </p>
+    <footer className="glass-ultra rounded-none border-x-0 border-b-0">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-8 border-b border-border pb-10 lg:flex-row lg:items-end">
+          <div className="max-w-md">
+            <Link
+              href="/"
+              aria-label="Orbrin home"
+              className="inline-flex items-center gap-2.5 font-heading text-lg font-bold tracking-tight text-foreground"
+            >
+              <Logo className="h-7 w-auto" />
+              <span>Orbrin</span>
+            </Link>
+            <p className="mt-3 font-display text-xl font-medium tracking-tight text-foreground">
+              Calm, accountable software delivery for modern organizations.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="outline" asChild>
+              <Link href="/features">Explore platform</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/register-owner">
+                Create workspace
+                <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+          </div>
         </div>
 
-
-        {[
-          {
-            title: "Product",
-            items: [
-              ["Features", "/features"],
-              ["Pricing", "/pricing"],
-            ],
-          },
-          {
-            title: "Company",
-            items: [
-              ["About", "/about"],
-              ["Contact", "/contact"],
-            ],
-          },
-          {
-            title: "Account",
-            items: [
-              ["Sign in", "/login"],
-              ["Get started", "/register"],
-            ],
-          },
-        ].map((group) => (
-          <div key={group.title}>
-            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-200">
-              {group.title}
+        <div className="mt-10 grid gap-8 sm:grid-cols-3 lg:grid-cols-4">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Platform
             </p>
-
-
-            <div className="mt-4 flex flex-col gap-3">
-              {group.items.map(([label, href]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="text-sm text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-                >
-                  {label}
-                </Link>
-              ))}
+            <div className="mt-4 flex flex-col gap-2.5">
+              <Link
+                href="/features"
+                className="text-sm text-foreground/80 transition-colors hover:text-primary"
+              >
+                Features
+              </Link>
+              <Link
+                href="/pricing"
+                className="text-sm text-foreground/80 transition-colors hover:text-primary"
+              >
+                Pricing
+              </Link>
             </div>
           </div>
-        ))}
-      </div>
 
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Company
+            </p>
+            <div className="mt-4 flex flex-col gap-2.5">
+              <Link
+                href="/about"
+                className="text-sm text-foreground/80 transition-colors hover:text-primary"
+              >
+                About Orbrin
+              </Link>
+              <Link
+                href="/contact"
+                className="text-sm text-foreground/80 transition-colors hover:text-primary"
+              >
+                Contact
+              </Link>
+            </div>
+          </div>
 
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 border-t border-zinc-200/80 px-5 py-5 text-xs text-zinc-400 sm:flex-row sm:items-center sm:justify-between lg:px-8 dark:border-zinc-800">
-        <span>© {new Date().getFullYear()} ORBRIN</span>
-        <span>Built for thoughtful delivery.</span>
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Access
+            </p>
+            <div className="mt-4 flex flex-col gap-2.5">
+              <Link
+                href="/login"
+                className="text-sm text-foreground/80 transition-colors hover:text-primary"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register-owner"
+                className="text-sm text-foreground/80 transition-colors hover:text-primary"
+              >
+                Create workspace
+              </Link>
+            </div>
+          </div>
+
+          <div className="sm:col-span-3 lg:col-span-1">
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Architecture
+            </p>
+            <p className="mt-4 text-sm leading-6 text-muted-foreground">
+              Role-scoped workspaces for Admins, Managers, and Contributors.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} Orbrin. All rights reserved.</span>
+          <span>Built with clarity and precision.</span>
+        </div>
       </div>
     </footer>
   );
 }
 
-
 export function ProductPreview() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="flex items-center gap-2 border-b border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
-        <span className="size-2 rounded-full bg-red-400" />
-        <span className="size-2 rounded-full bg-amber-400" />
-        <span className="size-2 rounded-full bg-emerald-400" />
-        <span className="ml-3 text-xs text-zinc-400">orbrin / workspace</span>
+    <div className="glass-elevated overflow-hidden rounded-2xl text-left">
+      <div className="flex items-center justify-between border-b border-(--glass-border) bg-(--glass-ultra-bg) px-4 py-2.5">
+        <div className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-brand-caramel" />
+          <span className="size-2.5 rounded-full bg-brand-copper" />
+          <span className="size-2.5 rounded-full bg-brand-chocolate" />
+        </div>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          app.orbrin.io / workspace
+        </span>
+        <span className="w-10" aria-hidden="true" />
       </div>
 
-
-      <div className="grid min-h-72 sm:grid-cols-[150px_1fr]">
-        <div className="hidden border-r border-zinc-200 bg-zinc-50/50 p-4 text-zinc-600 sm:block dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
-          <div className="mb-8 flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-            <Logo className="h-5 w-auto shrink-0 dark:invert" />
-            ORBRIN
+      <div className="grid min-h-72 sm:grid-cols-[180px_1fr]">
+        <div className="hidden border-r border-border bg-sidebar p-4 text-sidebar-foreground sm:block">
+          <div className="mb-6 flex items-center gap-2 text-xs font-semibold">
+            <Logo className="h-5 w-auto shrink-0" />
+            <span>Orbrin</span>
           </div>
 
-
-          <div className="flex flex-col gap-3 text-xs text-zinc-500">
-            <span className="rounded bg-zinc-200/70 px-2 py-1 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
+          <div className="flex flex-col gap-1 text-xs">
+            <span className="rounded-md bg-sidebar-accent px-2.5 py-1.5 font-semibold text-sidebar-accent-foreground">
               Overview
             </span>
-            <span>Projects</span>
-            <span>Tasks</span>
-            <span>Teams</span>
+            <span className="px-2.5 py-1.5 text-muted-foreground">Projects</span>
+            <span className="px-2.5 py-1.5 text-muted-foreground">Sprints</span>
+            <span className="px-2.5 py-1.5 text-muted-foreground">Tasks</span>
+            <span className="px-2.5 py-1.5 text-muted-foreground">Teams</span>
           </div>
         </div>
 
-
-        <div className="p-5 sm:p-7">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-            Workspace overview
-          </p>
-
-
-          <h3 className="mt-2 text-xl font-semibold text-zinc-900 dark:text-zinc-50">
-            Good morning, team.
-          </h3>
-
+        <div className="bg-transparent p-5 sm:p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-semibold tracking-wider text-secondary uppercase">
+                Live command
+              </p>
+              <h3 className="type-subsection mt-1 text-foreground">
+                Delivery rhythm at a glance
+              </h3>
+            </div>
+            <span className="rounded-full border border-primary/30 bg-primary/15 px-2.5 py-1 text-[11px] font-semibold text-primary">
+              Sprint 14
+            </span>
+          </div>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            {["Active projects", "Open tasks", "Team members"].map((label) => (
+            {[
+              { label: "Active projects", value: "12", accent: "bg-primary" },
+              { label: "Open tasks", value: "48", accent: "bg-secondary" },
+              { label: "Team members", value: "16", accent: "bg-accent" },
+            ].map((item) => (
               <div
-                key={label}
-                className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+                key={item.label}
+                className="glass-ultra rounded-xl p-3.5"
               >
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                  {label}
-                </p>
-
-
-                <p className="mt-3 text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
-                  —
-                </p>
-
-
-                <p className="mt-1 text-[10px] text-zinc-400">
-                  Connect your data
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-muted-foreground">{item.label}</p>
+                  <span className={cn("size-2 rounded-full", item.accent)} />
+                </div>
+                <p className="type-numeric mt-2 text-2xl text-foreground">
+                  {item.value}
                 </p>
               </div>
             ))}
           </div>
 
-
-          <div className="mt-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+          <div className="glass-ultra mt-4 rounded-xl p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-zinc-900 dark:text-zinc-200">
-                Delivery health
+              <span className="text-xs font-medium text-foreground">
+                Cycle throughput
               </span>
-
-
-              <span className="text-[10px] text-zinc-400">
-                Ready for live data
+              <span className="text-xs text-muted-foreground">
+                Last 8 sprints
               </span>
             </div>
 
-
-            <div className="mt-4 flex items-end gap-1">
-              {[35, 52, 44, 68, 61, 82, 74, 90].map((height) => (
+            <div className="mt-4 flex items-end gap-1.5">
+              {[35, 52, 44, 68, 61, 82, 74, 90].map((height, idx) => (
                 <span
                   key={height}
-                  className="flex-1 rounded-t bg-zinc-900 dark:bg-zinc-100"
+                  className={cn(
+                    "flex-1 rounded-t-sm transition-all",
+                    idx % 3 === 0
+                      ? "bg-primary"
+                      : idx % 3 === 1
+                        ? "bg-secondary"
+                        : "bg-accent",
+                  )}
                   style={{ height: `${height / 2}px` }}
                 />
               ))}
@@ -394,7 +426,6 @@ export function ProductPreview() {
     </div>
   );
 }
-
 
 export const featureCards = [
   {
@@ -429,63 +460,69 @@ export const featureCards = [
   },
 ];
 
-
 export function FeatureGrid() {
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {featureCards.map(({ icon: Icon, title, body }) => (
-        <Card
-          key={title}
-          className="border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
-        >
-          <CardContent className="p-6">
-            <Icon className="size-5 text-zinc-900 dark:text-zinc-100" />
+    <div className="grid gap-4 md:grid-cols-12">
+      {featureCards.map(({ icon: Icon, title, body }, idx) => {
+        const isWide = idx === 0 || idx === 3;
+        return (
+          <div
+            key={title}
+            className={cn(
+              "glass-surface group rounded-2xl p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-(--glass-border-strong)",
+              isWide ? "md:col-span-6" : "md:col-span-3",
+            )}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Icon className="size-5" aria-hidden="true" />
+              </div>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                0{idx + 1}
+              </span>
+            </div>
 
-
-            <h3 className="mt-6 text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            <h3 className="mt-5 font-heading text-base font-semibold text-foreground">
               {title}
             </h3>
 
-
-            <p className="mt-2 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               {body}
             </p>
-          </CardContent>
-        </Card>
-      ))}
+          </div>
+        );
+      })}
     </div>
   );
 }
-
 
 export function SectionIntro({
   eyebrow,
   title,
   body,
+  as: Heading = "h2",
 }: {
   eyebrow: string;
   title: string;
   body: string;
+  as?: "h1" | "h2";
 }) {
   return (
     <div className="max-w-2xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+      <p className="type-eyebrow text-primary">
         {eyebrow}
       </p>
 
-
-      <h2 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+      <Heading className="type-display mt-2.5 text-foreground">
         {title}
-      </h2>
+      </Heading>
 
-
-      <p className="mt-4 text-base leading-7 text-zinc-500 dark:text-zinc-400">
+      <p className="type-body-lg mt-3.5 text-muted-foreground">
         {body}
       </p>
     </div>
   );
 }
-
 
 export function PublicLayoutClient({
   children,
@@ -495,18 +532,17 @@ export function PublicLayoutClient({
   user?: AuthUser | null;
 }) {
   return (
-    <div className="min-h-svh bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
+    <div className="orbrin-ambient-public flex min-h-svh flex-col text-foreground">
       <PublicHeader user={user} />
-      {children}
+      <div className="flex-1">{children}</div>
       <PublicFooter />
     </div>
   );
 }
 
-
 export function WorkflowSteps() {
   return (
-    <div className="grid gap-3 md:grid-cols-4">
+    <div className="relative grid gap-4 md:grid-cols-4">
       {[
         {
           n: "01",
@@ -531,19 +567,17 @@ export function WorkflowSteps() {
       ].map((step) => (
         <div
           key={step.n}
-          className="border-l border-zinc-200 px-5 py-2 dark:border-zinc-800"
+          className="glass-surface relative rounded-2xl p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-(--glass-border-strong)"
         >
-          <span className="font-mono text-xs font-semibold text-zinc-400">
+          <span className="inline-flex items-center rounded-md bg-primary/10 px-2.5 py-1 font-mono text-xs font-semibold text-primary">
             {step.n}
           </span>
 
-
-          <h3 className="mt-4 font-semibold text-zinc-900 dark:text-zinc-50">
+          <h3 className="mt-4 font-heading text-base font-semibold text-foreground">
             {step.title}
           </h3>
 
-
-          <p className="mt-2 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
             {step.body}
           </p>
         </div>
@@ -552,17 +586,6 @@ export function WorkflowSteps() {
   );
 }
 
-
 export function HeroIcon() {
   return <Sparkles className="size-4" aria-hidden="true" />;
-}
-
-
-export function Dot() {
-  return (
-    <Circle
-      className="size-3 fill-zinc-900 text-zinc-900 dark:fill-zinc-100 dark:text-zinc-100"
-      aria-hidden="true"
-    />
-  );
 }

@@ -1,7 +1,15 @@
 import { MoreHorizontal } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/badge-status";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export interface DashboardProject {
   name: string;
@@ -19,64 +27,55 @@ export function ProjectTable({
   compact?: boolean;
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
-      <table className="w-full min-w-[520px] text-sm">
-        <thead className="bg-zinc-50/60 text-left text-xs text-zinc-500 dark:bg-zinc-900/40 dark:text-zinc-400">
-          <tr>
-            <th className="px-4 py-3 font-medium">Project</th>
-            <th className="px-4 py-3 font-medium">Progress</th>
-            <th className="px-4 py-3 font-medium">Status</th>
-            <th className="px-4 py-3 font-medium">Tasks</th>
-            {!compact && <th className="px-4 py-3" />}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <Table className="min-w-[520px]">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Project</TableHead>
+            <TableHead>Progress</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Tasks</TableHead>
+            {!compact && <TableHead className="text-right" />}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {projects.map((project) => (
-            <tr
-              key={project.name}
-              className="text-zinc-900 hover:bg-zinc-50/60 dark:text-zinc-50 dark:hover:bg-zinc-900/40"
-            >
-              <td className="px-4 py-4">
-                <p className="font-medium">{project.name}</p>
-                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <TableRow key={project.name}>
+              <TableCell>
+                <p className="font-medium text-foreground">{project.name}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   {project.team} team
                 </p>
-              </td>
-              <td className="px-4 py-4">
+              </TableCell>
+              <TableCell>
                 <div className="flex min-w-28 items-center gap-3">
                   <Progress value={project.progress} className="h-1.5" />
-                  <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                  <span className="text-xs text-muted-foreground tabular-nums">
                     {project.progress}%
                   </span>
                 </div>
-              </td>
-              <td className="px-4 py-4">
-                <Badge
-                  variant={
-                    project.status === "At risk" ? "outline" : "secondary"
-                  }
-                >
-                  {project.status}
-                </Badge>
-              </td>
-              <td className="px-4 py-4 text-xs text-zinc-500 dark:text-zinc-400">
+              </TableCell>
+              <TableCell>
+                <StatusBadge value={project.status} />
+              </TableCell>
+              <TableCell className="text-xs text-muted-foreground">
                 {project.tasks}
-              </td>
+              </TableCell>
               {!compact && (
-                <td className="px-4 py-4 text-right">
+                <TableCell className="text-right">
                   <Button
-                    size="icon"
+                    size="icon-sm"
                     variant="ghost"
                     aria-label={`More actions for ${project.name}`}
                   >
                     <MoreHorizontal />
                   </Button>
-                </td>
+                </TableCell>
               )}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

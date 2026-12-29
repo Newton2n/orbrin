@@ -28,10 +28,11 @@ export function useUrlQueryState() {
       const query = params.toString();
       const url = query ? `${pathname}?${query}` : pathname;
 
-      if (
-        url ===
-        `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`
-      ) {
+      const currentUrl = `${pathname}${
+        searchParams.toString() ? `?${searchParams.toString()}` : ""
+      }`;
+
+      if (url === currentUrl) {
         return;
       }
 

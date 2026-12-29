@@ -31,30 +31,40 @@ export function ErrorState({
       error,
       "We couldn’t load this information. Please try again.",
     );
+
   const content = (
     <div
-      className={`flex flex-col items-center justify-center gap-3 text-center ${compact ? "p-4" : "min-h-32 p-6"} ${className}`}
+      className={`flex flex-col items-center justify-center gap-3 text-center ${compact ? "p-5" : "min-h-40 p-8"} ${className}`}
       role="alert"
     >
-      <AlertTriangle className="size-6 text-destructive" aria-hidden="true" />
-      <div>
-        <h3 className="font-medium">{title}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">{message}</p>
+      <div className="flex size-10 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+        <AlertTriangle className="size-5" aria-hidden="true" />
       </div>
-      <div className="flex flex-wrap justify-center gap-2">
-        {onRetry && (
-          <Button variant="outline" size="sm" onClick={onRetry}>
-            {retryLabel}
-          </Button>
-        )}
-        {action}
+      <div className="space-y-1">
+        <h3 className="font-heading text-sm font-semibold text-foreground">
+          {title}
+        </h3>
+        <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+          {message}
+        </p>
       </div>
+      {(onRetry || action) && (
+        <div className="mt-1 flex flex-wrap justify-center gap-2">
+          {onRetry && (
+            <Button variant="outline" size="sm" onClick={onRetry}>
+              {retryLabel}
+            </Button>
+          )}
+          {action}
+        </div>
+      )}
     </div>
   );
+
   return compact ? (
     content
   ) : (
-    <Card>
+    <Card className="border-destructive/25 bg-destructive/5">
       <CardContent className="p-0">{content}</CardContent>
     </Card>
   );

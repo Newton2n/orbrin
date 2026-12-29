@@ -28,7 +28,8 @@ export default function GlobalError({
         >
           <div>
             <Logo
-              style={{ width: "57px", height: "40px", filter: "invert(1)" }}
+              variant="onDark"
+              style={{ width: "57px", height: "40px" }}
             />
             <h1>Something went wrong</h1>
             <p style={{ opacity: 0.7 }}>

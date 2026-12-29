@@ -12,7 +12,7 @@ const AUTH_ROUTES = [
   "/forgot-password",
   "/reset-password",
 ];
-const PUBLIC_ROUTES = ["/", "/features", "/pricing", "/about"];
+const PUBLIC_ROUTES = ["/", "/features", "/pricing", "/about", "/contact"];
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
@@ -110,5 +110,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|favicon.ico|_next/image|.*\\.png$).*)"],
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
+  ],
 };
