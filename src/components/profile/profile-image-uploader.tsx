@@ -13,6 +13,7 @@ import {
   type UserProfile,
   updateProfileImage,
 } from "@/actions/user.action";
+import { resolveUserImageUrl } from "@/utils/avatar";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -112,7 +113,11 @@ export function ProfileImageUploader({ profile }: { profile: UserProfile }) {
       }
 
       toast.success(result.message ?? "Profile picture updated.");
-      await queryClient.invalidateQueries({ queryKey: ["user-profile"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["user-profile"] }),
+        queryClient.invalidateQueries({ queryKey: ["organization-members"] }),
+        queryClient.invalidateQueries({ queryKey: ["team-members"] }),
+      ]);
 
       router.refresh();
     } catch (error) {
@@ -157,7 +162,11 @@ export function ProfileImageUploader({ profile }: { profile: UserProfile }) {
       });
 
       toast.success(result.message ?? "Profile picture deleted.");
-      await queryClient.invalidateQueries({ queryKey: ["user-profile"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["user-profile"] }),
+        queryClient.invalidateQueries({ queryKey: ["organization-members"] }),
+        queryClient.invalidateQueries({ queryKey: ["team-members"] }),
+      ]);
 
       router.refresh();
     } catch (error) {
@@ -167,7 +176,8 @@ export function ProfileImageUploader({ profile }: { profile: UserProfile }) {
     }
   }
 
-  const imageSource = previewUrl ?? profile.profileImageUrl ?? null;
+  const imageSource =
+    previewUrl ?? resolveUserImageUrl(profile) ?? null;
 
   const initials = getInitials(profile.fullName);
 
@@ -237,7 +247,7 @@ export function ProfileImageUploader({ profile }: { profile: UserProfile }) {
               </label>
             </Button>
 
-            {profile.profileImageUrl && (
+            {resolveUserImageUrl(profile) && (
               <Button
                 type="button"
                 variant="ghost"

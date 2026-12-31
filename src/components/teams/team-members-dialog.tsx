@@ -14,8 +14,10 @@ import {
   useTeamMembers,
 } from "@/hooks/queries/use-bff-queries";
 
+import { AvatarWithFallback } from "@/components/avatar-with-fallback";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
+import { resolveUserImageUrl } from "@/utils/avatar";
 
 import {
   Dialog,
@@ -47,37 +49,28 @@ type AvailableMember = {
   id: string;
   fullName: string;
   email: string;
+  profileImageUrl?: string | null;
 };
 
-function getInitials(member: TeamMember) {
-  return (
-    member.user.fullName
-      .trim()
-      .split(/\s+/)
-      .map((part) => part[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase() || "U"
-  );
-}
-
 function MemberAvatar({
-  member,
+  name,
+  imageUrl,
   small = false,
 }: {
-  member: TeamMember;
+  name: string;
+  imageUrl?: string | null;
   small?: boolean;
 }) {
   return (
-    <div
-      className={[
-        "grid shrink-0 place-items-center rounded-full",
+    <AvatarWithFallback
+      name={name}
+      imageUrl={resolveUserImageUrl({ imageUrl })}
+      className={small ? "size-8 shrink-0" : "size-9 shrink-0"}
+      fallbackClassName={[
         "bg-primary/10 font-medium text-primary",
-        small ? "size-8 text-[10px]" : "size-9 text-xs",
+        small ? "text-[10px]" : "text-xs",
       ].join(" ")}
-    >
-      {getInitials(member)}
-    </div>
+    />
   );
 }
 
@@ -96,12 +89,26 @@ export function TeamMembersDialog({
     open,
   );
   const members = membersQuery.data ?? [];
-  const available: AvailableMember[] = (usersQuery.data?.items ?? [])
+  const organizationMembers = usersQuery.data?.items ?? [];
+  const profileImageByUserId = new Map(
+    organizationMembers
+      .map(
+        (member) =>
+          [
+            member.user?.id ?? member.id,
+            resolveUserImageUrl(member.user) ?? resolveUserImageUrl(member),
+          ] as const,
+      )
+      .filter(([id, url]) => Boolean(id) && Boolean(url)),
+  );
+  const available: AvailableMember[] = organizationMembers
     .filter((member) => member.user?.status === "ACTIVE")
     .map((member) => ({
       id: member.user?.id ?? "",
       fullName: member.user?.fullName ?? "",
       email: member.user?.email ?? "",
+      profileImageUrl:
+        resolveUserImageUrl(member.user) ?? resolveUserImageUrl(member),
     }));
   const loading = membersQuery.isLoading || usersQuery.isLoading;
   const loadError =
@@ -236,7 +243,14 @@ export function TeamMembersDialog({
                               index !== members.length - 1 ? "border-b" : "",
                             ].join(" ")}
                           >
-                            <MemberAvatar member={member} />
+                            <MemberAvatar
+                              name={member.user.fullName}
+                              imageUrl={
+                                resolveUserImageUrl(member.user) ??
+                                profileImageByUserId.get(member.user.id) ??
+                                null
+                              }
+                            />
 
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-medium">
@@ -307,15 +321,11 @@ export function TeamMembersDialog({
                                   className="py-3"
                                 >
                                   <div className="flex min-w-0 cursor-pointer items-start gap-3">
-                                    <div className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-[10px] font-medium text-primary">
-                                      {member.fullName
-                                        .trim()
-                                        .split(/\s+/)
-                                        .map((part) => part[0])
-                                        .join("")
-                                        .slice(0, 2)
-                                        .toUpperCase() || "U"}
-                                    </div>
+                                    <MemberAvatar
+                                      name={member.fullName}
+                                      imageUrl={member.profileImageUrl}
+                                      small
+                                    />
 
                                     <div className="min-w-0 flex-1">
                                       <p className="truncate text-sm font-medium">

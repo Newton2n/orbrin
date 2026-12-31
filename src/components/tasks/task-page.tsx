@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -55,8 +55,7 @@ export function TaskPage({
   canUpdate = true,
   canDelete = false,
 }: TaskPageProps) {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
 
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
@@ -76,14 +75,17 @@ export function TaskPage({
   const queryClient = useQueryClient();
   const tasks = taskQuery.data?.tasks ?? [];
   const pagination = taskQuery.data?.pagination ?? initialPagination;
-  const loadTasks = () => taskQuery.refetch();
-
-  useEffect(() => {
-    setLoading(taskQuery.isLoading);
-    if (taskQuery.error) {
-      setError(taskQuery.error.message);
-    }
-  }, [taskQuery.data, taskQuery.error, taskQuery.isLoading]);
+  const loading = taskQuery.isPending;
+  const queryError = taskQuery.error
+    ? taskQuery.error instanceof Error
+      ? taskQuery.error.message
+      : "Unable to load tasks."
+    : "";
+  const error = actionError || queryError;
+  const loadTasks = () => {
+    setActionError("");
+    void taskQuery.refetch();
+  };
 
   const handleTaskUpdated = useCallback(
     (updatedTask: Task) => {
@@ -120,13 +122,13 @@ export function TaskPage({
     }
 
     setDeleting(true);
-    setError("");
+    setActionError("");
 
     try {
       const result = await deleteTask(deleteTaskItem.id);
 
       if (!result.ok) {
-        setError(result.message ?? "Unable to delete task.");
+        setActionError(result.message ?? "Unable to delete task.");
         return;
       }
 
@@ -136,7 +138,7 @@ export function TaskPage({
 
       setDeleteTaskItem(null);
     } catch (error) {
-      setError("Something went wrong while deleting the task.");
+      setActionError("Something went wrong while deleting the task.");
     } finally {
       setDeleting(false);
     }
@@ -170,7 +172,7 @@ export function TaskPage({
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => void loadTasks()}
+          onClick={loadTasks}
           disabled={loading}
         >
           <RefreshCw
@@ -194,10 +196,7 @@ export function TaskPage({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => {
-              setError("");
-              void loadTasks();
-            }}
+            onClick={loadTasks}
             disabled={loading}
           >
             Try again
@@ -260,19 +259,21 @@ export function TaskPage({
         </>
       )}
 
-      <TaskDetailSheet
-        task={selectedTask}
-        open={Boolean(selectedTask)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setSelectedTask(null);
-          }
-        }}
-        canUpdate={canUpdate}
-        canDelete={canDelete}
-        onUpdated={handleTaskUpdated}
-        onDeleted={handleTaskDeleted}
-      />
+      {selectedTask ? (
+        <TaskDetailSheet
+          task={selectedTask}
+          open={Boolean(selectedTask)}
+          onOpenChange={(open) => {
+            if (!open) {
+              setSelectedTask(null);
+            }
+          }}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+          onUpdated={handleTaskUpdated}
+          onDeleted={handleTaskDeleted}
+        />
+      ) : null}
 
       <Dialog
         open={Boolean(deleteTaskItem)}

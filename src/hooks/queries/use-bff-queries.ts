@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 
 import type {
   OrganizationMember,
@@ -30,6 +30,7 @@ import type {
 } from "@/actions/sprint.action";
 import { bffGet } from "@/lib/client/bff";
 import type { UserProfile } from "@/actions/user.action";
+import { resolveUserImageUrl } from "@/utils/avatar";
 
 export const queryKeys = {
   teams: (params: TeamListParams = {}) => ["teams", params] as const,
@@ -203,29 +204,61 @@ export function useComments(taskId: string, params: CommentQueryParams = {}) {
   });
 }
 
+async function fetchTeamMembers(teamId: string) {
+  const payload = await bffGet<unknown>(`/teams/${teamId}/members`);
+
+  const value = unwrap<unknown>(payload);
+
+  if (Array.isArray(value)) {
+    return value as TeamMember[];
+  }
+
+  if (value && typeof value === "object") {
+    const source = value as Record<string, unknown>;
+
+    return (source.members ??
+      source.items ??
+      source.data ??
+      []) as TeamMember[];
+  }
+
+  return [];
+}
+
 export function useTeamMembers(teamId: string) {
   return useQuery({
     queryKey: queryKeys.teamMembers(teamId),
     enabled: Boolean(teamId),
-    queryFn: async () => {
-      const payload = await bffGet<unknown>(`/teams/${teamId}/members`);
+    queryFn: () => fetchTeamMembers(teamId),
+  });
+}
 
-      const value = unwrap<unknown>(payload);
+export function useOrganizationProfileImageMap() {
+  const teamsQuery = useTeams({ page: 1, limit: 100 });
+  const teamIds = teamsQuery.data?.items.map((team) => team.id) ?? [];
 
-      if (Array.isArray(value)) {
-        return value as TeamMember[];
+  return useQueries({
+    queries: teamIds.map((teamId) => ({
+      queryKey: queryKeys.teamMembers(teamId),
+      queryFn: () => fetchTeamMembers(teamId),
+      staleTime: 5 * 60 * 1000,
+    })),
+    combine: (results) => {
+      const images = new Map<string, string>();
+
+      for (const result of results) {
+        for (const member of (result.data ?? []) as TeamMember[]) {
+          const userId = member.user?.id;
+          const imageUrl =
+            resolveUserImageUrl(member.user) ?? resolveUserImageUrl(member);
+
+          if (userId && imageUrl && !images.has(userId)) {
+            images.set(userId, imageUrl);
+          }
+        }
       }
 
-      if (value && typeof value === "object") {
-        const source = value as Record<string, unknown>;
-
-        return (source.members ??
-          source.items ??
-          source.data ??
-          []) as TeamMember[];
-      }
-
-      return [];
+      return images;
     },
   });
 }
@@ -315,11 +348,18 @@ function useTaskList(
         data?: unknown;
         pagination?: TaskListResponse["pagination"];
       }>(`${endpoint}${queryString(params)}`);
-      const tasks = Array.isArray(payload.data) ? (payload.data as Task[]) : [];
+      const source =
+        payload && typeof payload === "object"
+          ? (payload as {
+              data?: unknown;
+              pagination?: TaskListResponse["pagination"];
+            })
+          : {};
+      const tasks = Array.isArray(source.data) ? (source.data as Task[]) : [];
 
       return {
         tasks,
-        pagination: payload.pagination ?? {
+        pagination: source.pagination ?? {
           page: params.page ?? 1,
           limit: params.limit ?? 10,
           total: tasks.length,

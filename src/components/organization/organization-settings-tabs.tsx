@@ -19,8 +19,12 @@ function parseTab(value: string | null): OrganizationTab {
 
 export function OrganizationSettingsTabs({
   organization,
+  currentUserId,
+  currentUserImageUrl,
 }: {
   organization: Organization;
+  currentUserId?: string;
+  currentUserImageUrl?: string | null;
 }) {
   const { searchParams, updateQuery } = useUrlQueryState();
   const tab = parseTab(searchParams.get("tab"));
@@ -56,6 +60,8 @@ export function OrganizationSettingsTabs({
         </div>
         <OrganizationMembersTable
           currentUserRole="ADMIN"
+          currentUserId={currentUserId}
+          currentUserImageUrl={currentUserImageUrl}
           canManageMembers
           canRemoveMembers
         />

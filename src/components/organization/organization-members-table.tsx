@@ -29,8 +29,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useOrganizationMembers } from "@/hooks/queries/use-bff-queries";
+import {
+  useOrganizationMembers,
+  useOrganizationProfileImageMap,
+} from "@/hooks/queries/use-bff-queries";
 import { useUrlQueryState } from "@/hooks/use-url-query-state";
+import { resolveUserImageUrl } from "@/utils/avatar";
 
 import { MemberDetailsDialog } from "./member-details-dialog";
 import { MemberRoleDialog } from "./member-role-dialog";
@@ -84,11 +88,15 @@ function parseStatus(
 export function OrganizationMembersTable({
   currentUserRole,
   currentUserMemberId,
+  currentUserId,
+  currentUserImageUrl,
   canManageMembers,
   canRemoveMembers,
 }: {
   currentUserRole: OrganizationRole;
   currentUserMemberId?: string;
+  currentUserId?: string;
+  currentUserImageUrl?: string | null;
   canManageMembers: boolean;
   canRemoveMembers: boolean;
 }) {
@@ -104,7 +112,10 @@ export function OrganizationMembersTable({
   const sortValue: SortValue = `${sortBy}-${sortOrder}`;
 
   const [searchInput, setSearchInput] = useState(urlSearch);
-  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [details, setDetails] = useState<{
+    id: string;
+    imageUrl: string | null;
+  } | null>(null);
   const [roleMember, setRoleMember] = useState<OrganizationMember | null>(null);
   const [statusMember, setStatusMember] = useState<OrganizationMember | null>(
     null,
@@ -136,6 +147,21 @@ export function OrganizationMembersTable({
     sortBy,
     sortOrder,
   });
+  const profileImageByUserId = useOrganizationProfileImageMap();
+
+  function getMemberImageUrl(member: OrganizationMember) {
+    const userId = member.user?.id;
+
+    return (
+      resolveUserImageUrl(member.user) ??
+      resolveUserImageUrl(member) ??
+      (userId ? profileImageByUserId.get(userId) : undefined) ??
+      (userId && currentUserImageUrl && userId === currentUserId
+        ? currentUserImageUrl
+        : null) ??
+      null
+    );
+  }
 
   const members = query.data?.items ?? [];
   const totalPages = query.data?.totalPages ?? 0;
@@ -342,13 +368,20 @@ export function OrganizationMembersTable({
                     <TableRow
                       key={member.id}
                       className="cursor-pointer"
-                      onClick={() => setDetailsId(member.id)}
+                      onClick={() =>
+                        setDetails({
+                          id: member.id,
+                          imageUrl: getMemberImageUrl(member),
+                        })
+                      }
                     >
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <AvatarWithFallback
                             name={user?.fullName}
-                            imageUrl={user?.profileImageUrl}
+                            imageUrl={getMemberImageUrl(member)}
+                            size="lg"
+                            className="ring-2 ring-background"
                           />
 
                           <div className="min-w-0">
@@ -395,7 +428,10 @@ export function OrganizationMembersTable({
                             aria-label="View member"
                             onClick={(event) => {
                               event.stopPropagation();
-                              setDetailsId(member.id);
+                              setDetails({
+                                id: member.id,
+                                imageUrl: getMemberImageUrl(member),
+                              });
                             }}
                           >
                             <Eye />
@@ -486,11 +522,12 @@ export function OrganizationMembersTable({
       </Card>
 
       <MemberDetailsDialog
-        open={Boolean(detailsId)}
+        open={Boolean(details)}
         onOpenChange={(open) => {
-          if (!open) setDetailsId(null);
+          if (!open) setDetails(null);
         }}
-        memberId={detailsId}
+        memberId={details?.id ?? null}
+        initialImageUrl={details?.imageUrl ?? null}
         currentUserRole={currentUserRole}
         canManageMembers={canManageMembers}
         canRemoveMembers={canRemoveMembers}

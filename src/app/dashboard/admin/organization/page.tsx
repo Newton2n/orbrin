@@ -1,13 +1,18 @@
+import { getCurrentUser } from "@/actions/auth.action";
 import { getMyOrganization } from "@/actions/organization.action";
 import { OrganizationSettingsTabs } from "@/components/organization/organization-settings-tabs";
 import { ErrorState } from "@/components/shared/error-state";
+import { resolveUserImageUrl } from "@/utils/avatar";
 
 export default function AdminSettingsPage() {
   return <AdminOrganizationSettings />;
 }
 
 async function AdminOrganizationSettings() {
-  const result = await getMyOrganization();
+  const [result, userResult] = await Promise.all([
+    getMyOrganization(),
+    getCurrentUser(),
+  ]);
 
   if (!result.success || !result.data)
     return (
@@ -17,6 +22,7 @@ async function AdminOrganizationSettings() {
       />
     );
   const organization = result.data;
+  const currentUser = userResult.success ? userResult.data : null;
   return (
     <div className="space-y-6">
       <div>
@@ -30,7 +36,11 @@ async function AdminOrganizationSettings() {
           Manage your organization profile, logo, and members.
         </p>
       </div>
-      <OrganizationSettingsTabs organization={organization} />
+      <OrganizationSettingsTabs
+        organization={organization}
+        currentUserId={currentUser?.id}
+        currentUserImageUrl={resolveUserImageUrl(currentUser)}
+      />
     </div>
   );
 }

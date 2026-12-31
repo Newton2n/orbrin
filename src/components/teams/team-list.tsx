@@ -11,6 +11,7 @@ import {
   type Team,
   type TeamListParams,
 } from "@/actions/team.action";
+import { AvatarWithFallback } from "@/components/avatar-with-fallback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,8 +31,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useTeams } from "@/hooks/queries/use-bff-queries";
+import { useTeamMembers, useTeams } from "@/hooks/queries/use-bff-queries";
 import { useUrlQueryState } from "@/hooks/use-url-query-state";
+import { resolveUserImageUrl } from "@/utils/avatar";
 
 import { DeleteConfirmDialog } from "./delete-confirm-dialog";
 import { TeamDetailsDialog } from "./team-details-dialog";
@@ -50,6 +52,45 @@ export type TeamListProps = {
 };
 
 type FormState = { mode: "create" } | { mode: "edit"; team: Team } | null;
+
+function TeamMembersCell({ team }: { team: Team }) {
+  const membersQuery = useTeamMembers(team.id);
+  const members = membersQuery.data ?? [];
+  const memberCount =
+    members.length > 0 ? members.length : (team.teamMembers?.length ?? 0);
+  const visibleMembers = members.slice(0, 4);
+  const extraCount = Math.max(0, memberCount - visibleMembers.length);
+
+  return (
+    <div className="flex items-center gap-2">
+      {visibleMembers.length > 0 ? (
+        <div className="flex -space-x-2">
+          {visibleMembers.map((member) => (
+            <AvatarWithFallback
+              key={member.user.id}
+              name={member.user.fullName}
+              imageUrl={resolveUserImageUrl(member.user)}
+              className="size-7 ring-2 ring-background"
+              fallbackClassName="bg-primary/10 text-[10px] font-semibold text-primary"
+            />
+          ))}
+          {extraCount > 0 ? (
+            <span className="grid size-7 place-items-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground ring-2 ring-background">
+              +{extraCount}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
+      <span className="whitespace-nowrap">
+        <span className="font-medium">{memberCount}</span>
+        <span className="ml-1 text-muted-foreground">
+          {memberCount === 1 ? "member" : "members"}
+        </span>
+      </span>
+    </div>
+  );
+}
 
 export function TeamList({
   role,
@@ -248,10 +289,12 @@ export function TeamList({
 
                   <TableBody>
                     {result.items.map((team) => {
-                      const memberCount = team.teamMembers?.length ?? 0;
-
                       return (
-                        <TableRow key={team.id} className="h-14">
+                        <TableRow
+                          key={team.id}
+                          className="h-14 cursor-pointer transition-colors hover:bg-muted/40"
+                          onClick={() => setMembersTeam(team)}
+                        >
                           <TableCell>
                             <div className="flex items-center gap-3">
                               <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
@@ -280,11 +323,7 @@ export function TeamList({
                           </TableCell>
 
                           <TableCell>
-                            <span className="font-medium">{memberCount}</span>
-
-                            <span className="ml-1 text-muted-foreground">
-                              {memberCount === 1 ? "member" : "members"}
-                            </span>
+                            <TeamMembersCell team={team} />
                           </TableCell>
 
                           <TableCell className="text-xs text-muted-foreground">
@@ -294,7 +333,7 @@ export function TeamList({
                           </TableCell>
 
                           {actionsVisible && (
-                            <TableCell>
+                            <TableCell onClick={(event) => event.stopPropagation()}>
                               <div className="flex justify-end gap-1">
                                 {canViewDetails && (
                                   <Button

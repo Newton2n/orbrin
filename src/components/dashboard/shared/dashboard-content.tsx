@@ -11,7 +11,8 @@ import {
   Plus,
   Sparkles,
   Target,
-  Users,
+  ContactRound,
+  UsersRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -19,7 +20,6 @@ import { InviteMembersDialog } from "@/components/dashboard/invite-members-dialo
 import {
   DeliveryTimelineCard,
   PriorityHighlightsCard,
-  WelcomeCommandCard,
   WorkspaceMetricsGrid,
 } from "@/components/dashboard/minimal-bento-widgets";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -175,7 +175,7 @@ function ReportStats({ data }: { data: AdminStats }) {
           label="Total teams"
           value={formatNumber(data.teams.total)}
           detail="In the reporting period"
-          icon={Users}
+          icon={UsersRound}
         />
         <StatCard
           label="Total projects"
@@ -187,7 +187,7 @@ function ReportStats({ data }: { data: AdminStats }) {
           label="Total members"
           value={formatNumber(data.members.total)}
           detail="In the reporting period"
-          icon={Users}
+          icon={ContactRound}
         />
         <StatCard
           label="Total tasks"
@@ -528,7 +528,7 @@ export function AdminDashboard({ user }: { user: AuthUser }) {
           <CardContent className="grid gap-2.5 sm:grid-cols-2">
             <Button variant="outline" className="justify-start" asChild>
               <Link href="/dashboard/admin/members">
-                <Users data-icon="inline-start" /> Manage members
+                <ContactRound data-icon="inline-start" /> Manage members
               </Link>
             </Button>
             <Button variant="outline" className="justify-start" asChild>
@@ -756,8 +756,8 @@ export function AdminDashboard({ user }: { user: AuthUser }) {
             ]}
           />
 
-          {/* Bottom 3-Column Bento Grid (Reference: Future Events | Onboarding 2x2 | Welcome Orb) */}
-          <div className="grid gap-5 lg:grid-cols-3">
+          {/* Bottom 2-Column Bento Grid (Welcome Orb section temporarily disabled) */}
+          <div className="grid gap-5 lg:grid-cols-2">
             <PriorityHighlightsCard
               title="Priority & Billing"
               viewAllHref="/dashboard/admin/subscription"
@@ -823,6 +823,7 @@ export function AdminDashboard({ user }: { user: AuthUser }) {
               ]}
             />
 
+            {/* Temporarily disabled: quick command welcome card is not available yet.
             <WelcomeCommandCard
               firstName={firstName}
               actions={[
@@ -831,6 +832,7 @@ export function AdminDashboard({ user }: { user: AuthUser }) {
                 { label: "Create team", href: "/dashboard/admin/teams" },
               ]}
             />
+            */}
           </div>
         </div>
       ) : null}
@@ -912,7 +914,7 @@ export function ManagerDashboard({ user }: { user: AuthUser }) {
             ]}
           />
 
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid gap-5 lg:grid-cols-2">
             <PriorityHighlightsCard
               title="Priority & Sprints"
               viewAllHref="/dashboard/manager/sprints"
@@ -978,6 +980,7 @@ export function ManagerDashboard({ user }: { user: AuthUser }) {
               ]}
             />
 
+            {/* Temporarily disabled: quick command welcome card is not available yet.
             <WelcomeCommandCard
               firstName={firstName}
               actions={[
@@ -986,6 +989,7 @@ export function ManagerDashboard({ user }: { user: AuthUser }) {
                 { label: "Plan sprint", href: "/dashboard/manager/sprints" },
               ]}
             />
+            */}
           </div>
         </div>
       ) : null}
@@ -1068,7 +1072,7 @@ export function MemberDashboard({ user }: { user: AuthUser }) {
             ]}
           />
 
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid gap-5 lg:grid-cols-2">
             <PriorityHighlightsCard
               title="Focus Queue"
               viewAllHref="/dashboard/member/tasks"
@@ -1137,6 +1141,7 @@ export function MemberDashboard({ user }: { user: AuthUser }) {
               ]}
             />
 
+            {/* Temporarily disabled: quick command welcome card is not available yet.
             <WelcomeCommandCard
               firstName={firstName}
               actions={[
@@ -1145,6 +1150,7 @@ export function MemberDashboard({ user }: { user: AuthUser }) {
                 { label: "Current sprint", href: "/dashboard/member/sprints" },
               ]}
             />
+            */}
           </div>
         </div>
       ) : null}
@@ -1217,8 +1223,8 @@ export const dashboardNavigation = {
       label: "Projects",
       icon: FolderKanban,
     },
-    { href: "/dashboard/admin/teams", label: "Teams", icon: Users },
-    { href: "/dashboard/admin/members", label: "Members", icon: Users },
+    { href: "/dashboard/admin/teams", label: "Teams", icon: UsersRound },
+    { href: "/dashboard/admin/members", label: "Members", icon: ContactRound },
     { href: "/dashboard/admin/sprints", label: "Sprints", icon: Target },
     { href: "/dashboard/admin/tasks", label: "Tasks", icon: ListTodo },
     {
@@ -1244,8 +1250,8 @@ export const dashboardNavigation = {
       label: "Projects",
       icon: FolderKanban,
     },
-    { href: "/dashboard/manager/teams", label: "Teams", icon: Users },
-    { href: "/dashboard/manager/members", label: "Members", icon: Users },
+    { href: "/dashboard/manager/teams", label: "Teams", icon: UsersRound },
+    { href: "/dashboard/manager/members", label: "Members", icon: ContactRound },
     { href: "/dashboard/manager/tasks", label: "Tasks", icon: ListTodo },
     { href: "/dashboard/manager/sprints", label: "Sprints", icon: Target },
 
@@ -1263,7 +1269,7 @@ export const dashboardNavigation = {
       label: "Projects",
       icon: FolderKanban,
     },
-    { href: "/dashboard/member/teams", label: "Teams", icon: Users },
+    { href: "/dashboard/member/teams", label: "Teams", icon: UsersRound },
     { href: "/dashboard/member/sprints", label: "Sprints", icon: Target },
 
     {
