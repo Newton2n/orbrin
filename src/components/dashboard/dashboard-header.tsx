@@ -22,6 +22,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { OPEN_CREATE_PROJECT_EVENT } from "@/components/projects/project-events";
 import type { AuthUser, Role } from "@/features/auth/types/auth.types";
 import { cn } from "cn";
 import Logo from "../shared/logo";
@@ -44,11 +45,13 @@ export function DashboardHeader({
 
   const navItems = dashboardNavigation[role];
   const quickTabs = navItems.slice(0, 3);
+  const projectsPath = `/dashboard/${role.toLowerCase()}/projects`;
   const primaryActionHref =
     role === "MEMBER"
       ? "/dashboard/member/tasks"
-      : `/dashboard/${role.toLowerCase()}/projects`;
+      : `${projectsPath}?new=1`;
   const primaryActionLabel = role === "MEMBER" ? "My Tasks" : "New Project";
+  const isProjectsPage = role !== "MEMBER" && pathname === projectsPath;
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
@@ -144,17 +147,32 @@ export function DashboardHeader({
 
         {/* Right: Quick Action Pill + Theme + Profile */}
         <div className="flex shrink-0 items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="hidden h-9 rounded-full border-border/70 bg-background/90 px-3.5 text-xs font-medium sm:inline-flex"
-            asChild
-          >
-            <Link href={primaryActionHref}>
+          {isProjectsPage ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="hidden h-9 rounded-full border-border/70 bg-background/90 px-3.5 text-xs font-medium sm:inline-flex"
+              onClick={() => {
+                window.dispatchEvent(new Event(OPEN_CREATE_PROJECT_EVENT));
+              }}
+            >
               <Plus className="size-3.5" />
               <span>{primaryActionLabel}</span>
-            </Link>
-          </Button>
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              className="hidden h-9 rounded-full border-border/70 bg-background/90 px-3.5 text-xs font-medium sm:inline-flex"
+              asChild
+            >
+              <Link href={primaryActionHref}>
+                <Plus className="size-3.5" />
+                <span>{primaryActionLabel}</span>
+              </Link>
+            </Button>
+          )}
 
           <ThemeToggle />
 

@@ -42,6 +42,7 @@ import { useProjects, useTeams } from "@/hooks/queries/use-bff-queries";
 import { useUrlQueryState } from "@/hooks/use-url-query-state";
 
 import { ProjectDetailsDialog } from "./project-details-dialog";
+import { OPEN_CREATE_PROJECT_EVENT } from "./project-events";
 import { ProjectFormDialog } from "./project-form-dialog";
 
 type ProjectListProps = {
@@ -231,6 +232,29 @@ export function ProjectList({
   const teamsLoading = teamsQuery.isLoading;
 
   useEffect(() => {
+    if (!canCreate) return;
+
+    const handleOpenCreateProject = () => {
+      setFormProject(null);
+      setFormMode("create");
+    };
+
+    window.addEventListener(OPEN_CREATE_PROJECT_EVENT, handleOpenCreateProject);
+    return () =>
+      window.removeEventListener(
+        OPEN_CREATE_PROJECT_EVENT,
+        handleOpenCreateProject,
+      );
+  }, [canCreate]);
+
+  useEffect(() => {
+    if (searchParams.get("new") !== "1" || !canCreate) return;
+
+    setFormProject(null);
+    setFormMode("create");
+  }, [canCreate, searchParams]);
+
+  useEffect(() => {
     const timer = window.setTimeout(() => {
       setSearch(searchInput.trim());
       setPage(1);
@@ -376,6 +400,10 @@ export function ProjectList({
 
     setFormMode(null);
     setFormProject(null);
+
+    if (searchParams.get("new") === "1") {
+      updateQuery({ new: null }, "replace");
+    }
 
     void refreshProjects();
   }

@@ -1,12 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
+import { XIcon } from "lucide-react";
 import {
   type OrganizationMember,
   type OrganizationRole,
 } from "@/actions/organization.action";
 import { useOrganizationMember } from "@/hooks/queries/use-bff-queries";
-import { AvatarWithFallback } from "@/components/avatar-with-fallback";
+import { resolveUserImageUrl } from "@/utils/avatar";
 import { DialogErrorState } from "@/components/shared/dialog-error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,6 +28,7 @@ export function MemberDetailsDialog({
   open,
   onOpenChange,
   memberId,
+  initialImageUrl,
   currentUserRole,
   canManageMembers,
   canRemoveMembers,
@@ -34,6 +37,7 @@ export function MemberDetailsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   memberId: string | null;
+  initialImageUrl?: string | null;
   currentUserRole: OrganizationRole;
   canManageMembers: boolean;
   canRemoveMembers: boolean;
@@ -48,6 +52,11 @@ export function MemberDetailsDialog({
   const error = query.error instanceof Error ? query.error.message : null;
   const load = () => void query.refetch();
   const user = member?.user;
+  const memberImageUrl =
+    resolveUserImageUrl(member) ??
+    resolveUserImageUrl(member?.user) ??
+    initialImageUrl ??
+    null;
   const changed = () => {
     void query.refetch();
     onMemberChanged?.();
@@ -56,90 +65,147 @@ export function MemberDetailsDialog({
     canManageMembers &&
     currentUserRole !== "MEMBER" &&
     member?.role !== "ADMIN";
+  const memberName = user?.fullName || "Unknown member";
+  const memberEmail = user?.email || "No email available";
+
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
+        <DialogContent
+          showCloseButton={false}
+          className="overflow-hidden p-0 sm:max-w-md"
+        >
+          <DialogHeader className="sr-only">
             <DialogTitle>Member details</DialogTitle>
             <DialogDescription>
               Review organization access and membership information.
             </DialogDescription>
           </DialogHeader>
+
+          {member && memberImageUrl ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+            >
+              <Image
+                src={memberImageUrl}
+                alt=""
+                fill
+                priority
+                sizes="(max-width: 640px) 100vw, 448px"
+                referrerPolicy="no-referrer"
+                className="object-cover opacity-30"
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-popover/85 via-popover/70 to-popover/90" />
+            </div>
+          ) : null}
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="absolute top-3 right-3 z-30 rounded-full bg-background/50 text-foreground backdrop-blur-md hover:bg-background/75"
+            aria-label="Close member details"
+            onClick={() => onOpenChange(false)}
+          >
+            <XIcon />
+          </Button>
+
           {loading ? (
-            <p className="py-8 text-center text-muted-foreground">
+            <p className="relative z-10 px-6 py-16 text-center text-muted-foreground">
               Loading member...
             </p>
           ) : error ? (
-            <DialogErrorState
-              message={error}
-              onRetry={() => void load()}
-              onClose={() => onOpenChange(false)}
-            />
+            <div className="relative z-10 p-6 pt-14">
+              <DialogErrorState
+                message={error}
+                onRetry={() => void load()}
+                onClose={() => onOpenChange(false)}
+              />
+            </div>
           ) : !member ? (
-            <p className="py-8 text-center text-muted-foreground">
+            <p className="relative z-10 px-6 py-16 text-center text-muted-foreground">
               Member not found.
             </p>
           ) : (
-            <div className="space-y-5">
-              <div className="flex items-center gap-3">
-                <AvatarWithFallback
-                  name={user?.fullName}
-                  imageUrl={user?.profileImageUrl}
-                  size="lg"
-                />
-                <div className="min-w-0">
-                  <p className="font-medium">
-                    {user?.fullName || "Unknown member"}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {user?.email || "No email available"}
-                  </p>
+            <div className="relative z-10 space-y-5 p-6">
+              <div className="space-y-1 pr-8">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+                  Member details
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Review organization access and membership information.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-border/60 bg-background/35 p-4 backdrop-blur-md">
+                <p className="truncate font-heading text-xl font-semibold tracking-[-0.02em]">
+                  {memberName}
+                </p>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                  {memberEmail}
+                </p>
+
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <Badge variant="outline" className="bg-background/50">
+                    {member.role}
+                  </Badge>
+                  <Badge variant="outline" className="bg-background/50">
+                    {member.status}
+                  </Badge>
+                  {user?.emailVerified ? (
+                    <Badge
+                      variant="outline"
+                      className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                    >
+                      Verified
+                    </Badge>
+                  ) : null}
                 </div>
               </div>
-              <dl className="grid grid-cols-2 gap-4 text-xs">
-                <div>
-                  <dt className="text-muted-foreground">Role</dt>
-                  <dd className="mt-1">
-                    <Badge variant="outline">{member.role}</Badge>
-                  </dd>
+
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="rounded-xl border border-border/60 bg-background/35 p-3 backdrop-blur-md">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    User status
+                  </p>
+                  <p className="mt-1.5 font-medium">
+                    {user?.status ?? "Unknown"}
+                  </p>
                 </div>
-                <div>
-                  <dt className="text-muted-foreground">Membership</dt>
-                  <dd className="mt-1">
-                    <Badge variant="outline">{member.status}</Badge>
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">User status</dt>
-                  <dd className="mt-1">{user?.status ?? "Unknown"}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Email verification</dt>
-                  <dd className="mt-1">
+                <div className="rounded-xl border border-border/60 bg-background/35 p-3 backdrop-blur-md">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Email verification
+                  </p>
+                  <p className="mt-1.5 font-medium">
                     {user?.emailVerified ? "Verified" : "Not verified"}
-                  </dd>
+                  </p>
                 </div>
-                <div>
-                  <dt className="text-muted-foreground">Joined</dt>
-                  <dd className="mt-1">
+                <div className="rounded-xl border border-border/60 bg-background/35 p-3 backdrop-blur-md">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Joined
+                  </p>
+                  <p className="mt-1.5 font-medium">
                     {member.createdAt
                       ? new Date(member.createdAt).toLocaleDateString()
                       : "Unknown"}
-                  </dd>
+                  </p>
                 </div>
-                <div>
-                  <dt className="text-muted-foreground">Updated</dt>
-                  <dd className="mt-1">
+                <div className="rounded-xl border border-border/60 bg-background/35 p-3 backdrop-blur-md">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Last updated
+                  </p>
+                  <p className="mt-1.5 font-medium">
                     {member.updatedAt
                       ? new Date(member.updatedAt).toLocaleDateString()
                       : "Unknown"}
-                  </dd>
+                  </p>
                 </div>
-              </dl>
+              </div>
             </div>
           )}
-          <DialogFooter>
+
+          <DialogFooter className="relative z-10 flex-row flex-wrap justify-end gap-2 border-t border-border/60 bg-background/25 px-6 py-4 backdrop-blur-md">
             {member && canEdit && (
               <>
                 <Button variant="outline" onClick={() => setRoleOpen(true)}>

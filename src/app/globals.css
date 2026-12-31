@@ -78,8 +78,9 @@
   --card: rgba(255, 248, 240, 0.24);
   --card-foreground: #4b2e2b;
 
-  --popover: rgba(255, 248, 240, 0.72);
+  --popover: rgba(255, 248, 240, 0.84);
   --popover-foreground: #4b2e2b;
+  --popup-glass-bg: linear-gradient(135deg, rgba(255, 248, 240, 0.86) 0%, rgba(255, 248, 240, 0.66) 100%);
 
   --primary: #c08552;
   --primary-foreground: #fff8f0;
@@ -160,8 +161,9 @@
   --card: rgba(75, 46, 43, 0.22);
   --card-foreground: #fff8f0;
 
-  --popover: rgba(42, 24, 22, 0.78);
+  --popover: rgba(38, 22, 20, 0.86);
   --popover-foreground: #fff8f0;
+  --popup-glass-bg: linear-gradient(135deg, rgba(58, 34, 31, 0.86) 0%, rgba(75, 46, 43, 0.68) 100%);
 
   --primary: #c08552;
   --primary-foreground: #fff8f0;
@@ -765,6 +767,16 @@
     background: var(--glass-strong-bg);
     backdrop-filter: blur(var(--glass-blur-xl)) saturate(175%);
     -webkit-backdrop-filter: blur(var(--glass-blur-xl)) saturate(175%);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: var(--glass-highlight), var(--glass-shadow-elevated);
+  }
+
+  /* Glassmorphism surface for dialogs, sheets, menus, and other overlays */
+  .popup-surface {
+    background: var(--popup-glass-bg);
+    color: var(--popover-foreground);
+    backdrop-filter: blur(var(--glass-blur-xl)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-xl)) saturate(180%);
     border: 1px solid var(--glass-border-strong);
     box-shadow: var(--glass-highlight), var(--glass-shadow-elevated);
   }

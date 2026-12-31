@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/actions/auth.action";
 import { OrganizationMembersTable } from "@/components/organization/organization-members-table";
+import { resolveUserImageUrl } from "@/utils/avatar";
 
 export default async function AdminMembersPage() {
   const result = await getCurrentUser();
@@ -19,6 +20,8 @@ export default async function AdminMembersPage() {
       </div>
       <OrganizationMembersTable
         currentUserRole="ADMIN"
+        currentUserId={result.data.id}
+        currentUserImageUrl={resolveUserImageUrl(result.data)}
         canManageMembers
         canRemoveMembers
       />

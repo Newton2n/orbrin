@@ -6,8 +6,9 @@ import { toast } from "sonner";
 
 import { deleteComment, type Comment } from "@/actions/comment.action";
 
+import { AvatarWithFallback } from "@/components/avatar-with-fallback";
 import { CommentForm } from "@/components/comments/comment-form";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { resolveUserImageUrl } from "@/utils/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,19 +23,6 @@ type CommentItemProps = {
   canDelete: boolean;
   onChanged: () => void;
 };
-
-function getInitials(name?: string | null) {
-  if (!name?.trim()) {
-    return "U";
-  }
-
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
-}
 
 function formatCommentDate(value: string) {
   const date = new Date(value);
@@ -106,9 +94,11 @@ export function CommentItem({
 
   return (
     <article className="group flex gap-3">
-      <Avatar className="size-9 shrink-0">
-        <AvatarFallback>{getInitials(comment.author?.fullName)}</AvatarFallback>
-      </Avatar>
+      <AvatarWithFallback
+        name={comment.author?.fullName}
+        imageUrl={resolveUserImageUrl(comment.author)}
+        className="size-9 shrink-0"
+      />
 
       <div className="min-w-0 flex-1 rounded-xl border bg-card p-3">
         <div className="flex items-start justify-between gap-3">

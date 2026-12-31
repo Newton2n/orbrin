@@ -36,6 +36,7 @@ export type TeamMember = {
     emailVerified: boolean;
     fullName: string;
     id: string;
+    profileImageUrl?: string | null;
     status: TeamMemberStatus;
   };
 };

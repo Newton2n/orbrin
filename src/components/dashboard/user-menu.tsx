@@ -3,7 +3,8 @@
 import { ChevronDown, LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { logout } from "@/actions/auth.action";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AvatarWithFallback } from "@/components/avatar-with-fallback";
+import { resolveUserImageUrl } from "@/utils/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { AuthUser, Role } from "@/features/auth/types/auth.types";
-import { UserInitials, UserRoleLabel } from "./shared/dashboard-content";
+import { UserRoleLabel } from "./shared/dashboard-content";
 
 interface UserMenuProps {
   user: AuthUser;
@@ -42,19 +43,12 @@ export function UserMenu({
         aria-label="Open account menu"
       >
         <span className={isLabeled ? "flex min-w-0 items-center gap-3" : "contents"}>
-          <Avatar className={isLabeled ? "size-9 shrink-0" : "size-8"}>
-            {user.profileImageUrl && (
-              <AvatarImage
-                src={user.profileImageUrl}
-                alt={`${label}'s profile picture`}
-                className="object-cover"
-              />
-            )}
-
-            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-              <UserInitials user={user} />
-            </AvatarFallback>
-          </Avatar>
+          <AvatarWithFallback
+            name={user.fullName || user.email}
+            imageUrl={resolveUserImageUrl(user)}
+            className={isLabeled ? "size-9 shrink-0" : "size-8"}
+            fallbackClassName="bg-primary/10 text-xs font-semibold text-primary"
+          />
 
           {isLabeled && (
             <span className="flex min-w-0 flex-col">
@@ -79,19 +73,12 @@ export function UserMenu({
       <DropdownMenuContent align="end" className="w-64">
         <div className="px-2.5 py-2">
           <div className="flex items-center gap-3">
-            <Avatar className="size-10 shrink-0">
-              {user.profileImageUrl && (
-                <AvatarImage
-                  src={user.profileImageUrl}
-                  alt={`${label}'s profile picture`}
-                  className="object-cover"
-                />
-              )}
-
-              <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-                <UserInitials user={user} />
-              </AvatarFallback>
-            </Avatar>
+            <AvatarWithFallback
+              name={user.fullName || user.email}
+              imageUrl={resolveUserImageUrl(user)}
+              className="size-10 shrink-0"
+              fallbackClassName="bg-primary/10 text-xs font-semibold text-primary"
+            />
 
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-foreground">
